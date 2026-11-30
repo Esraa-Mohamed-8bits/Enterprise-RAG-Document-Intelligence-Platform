@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 
 import httpx
+from anyio import to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
@@ -24,11 +25,13 @@ from app.core.middleware import (
 from app.db.engine import create_engine
 from app.db.session import make_session_factory
 from app.health.checks import DependencyCheck, postgres_check, qdrant_check, redis_check
+from app.ports.llm import LLMProvider
 from app.ports.storage import ObjectStorage
 from app.ports.tasks import TaskQueue
 from app.ports.vector_index import VectorIndex
+from app.retrieval.pipeline import RetrievalPipeline
 from app.services.rate_limit import RateLimiter, RedisRateLimiter
-from app.wiring import build_storage, build_vector_index
+from app.wiring import QueryModels, build_llm, build_query_models, build_storage, build_vector_index
 from app.workers.config import make_celery
 from app.workers.queue import CeleryTaskQueue
 
@@ -46,6 +49,8 @@ def create_app(
     storage: ObjectStorage | None = None,
     vector_index: VectorIndex | None = None,
     task_queue: TaskQueue | None = None,
+    llm: LLMProvider | None = None,
+    query_models: QueryModels | None = None,
 ) -> FastAPI:
     """Build the application.
 
@@ -75,6 +80,22 @@ def create_app(
         # The API never embeds documents, so it does not need the vector dimension.
         app.state.vector_index = vector_index or build_vector_index(settings, dense_dimension=None)
         app.state.task_queue = task_queue or CeleryTaskQueue(make_celery(settings))
+        app.state.llm = llm or build_llm(settings)
+        # Query-time models load once per process (from the image's model cache).
+        models: QueryModels = (
+            query_models
+            if query_models is not None
+            else await to_thread.run_sync(build_query_models, settings)
+        )
+        app.state.token_counter = models.counter
+        app.state.retrieval_pipeline = RetrievalPipeline(
+            embedder=models.embedder,
+            sparse=models.sparse,
+            index=app.state.vector_index,
+            reranker=models.reranker,
+            llm=app.state.llm,
+            counter=models.counter,
+        )
         app.state.dependency_checks = (
             list(dependency_checks)
             if dependency_checks is not None

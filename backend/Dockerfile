@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Targets:
-#   api     - FastAPI service (no parsers, OCR or ML models)
+#   api     - FastAPI service: query-time ONNX models (embedder, BM25, reranker), no parsers/OCR
 #   worker  - Celery ingestion worker (Tesseract OCR + fastembed models baked in)
 
 # ---- builder: wheels for the app and all optional dependencies --------------------
@@ -23,7 +23,14 @@ RUN mkdir -p /srv/storage && chown app:app /srv/storage
 FROM base AS api
 # Wheels are bind-mounted from the builder stage so they never land in an image layer.
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
-    pip install --no-index --find-links=/wheels nexadocs-backend
+    pip install --no-index --find-links=/wheels "nexadocs-backend[ml]"
+ENV NEXA_MODEL_CACHE_DIR=/srv/models HF_HOME=/srv/models/hf
+ARG EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+ARG SPARSE_MODEL=Qdrant/bm25
+ARG RERANKER_MODEL=Xenova/ms-marco-MiniLM-L-6-v2
+RUN python -m app.workers.prefetch --embedding-model "$EMBEDDING_MODEL" --sparse-model "$SPARSE_MODEL" \
+      --reranker-model "$RERANKER_MODEL" \
+ && chown -R app:app /srv/models
 COPY alembic.ini ./
 COPY migrations ./migrations
 USER app

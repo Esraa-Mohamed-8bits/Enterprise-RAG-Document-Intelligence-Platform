@@ -125,6 +125,34 @@ def test_real_pipeline_and_retrieval(db: DbHelper, real_env: str) -> None:
         policy = docs["policy.pdf"]
         assert policy["status"] == "indexed" and policy["page_count"] == 3
 
+        # Query side through the real API: fastembed query embedding, BM25, the MiniLM
+        # cross-encoder and the BGE tokenizer (the answer LLM is the fake provider).
+        hit = api.post(
+            "/api/v1/search",
+            headers=headers,
+            json={
+                "query": "What is the hotel limit per night in London?",
+                "workspace_ids": [str(ws)],
+            },
+        ).json()
+        assert "220 EUR" in hit["results"][0]["excerpt"], hit
+        assert hit["results"][0]["scores"]["rerank"] is not None
+        keyword = api.post(
+            "/api/v1/search", headers=headers, json={"query": "INVOICE 2024-117"}
+        ).json()
+        assert "INVOICE 2024-117" in keyword["results"][0]["excerpt"]
+        conversation = api.post(
+            "/api/v1/conversations", headers=headers, json={"workspace_id": str(ws)}
+        ).json()
+        answer = api.post(
+            f"/api/v1/conversations/{conversation['id']}/messages",
+            headers=headers,
+            # Phrased like the source sentence: the fake LLM answers by word overlap.
+            json={"content": "In London, what is the limit per night?"},
+        ).json()
+        assert answer["status"] == "answered" and "220 EUR" in answer["answer_markdown"]
+        assert answer["evidence"] and answer["citations"][0]["section_path"] == ["Hotels"]
+
     chunks = run_sql(
         db.url, "SELECT id, text, page_start, page_end, section_path, ocr_confidence FROM chunks"
     )

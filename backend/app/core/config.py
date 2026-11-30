@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from functools import lru_cache
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -103,16 +103,34 @@ class Settings(BaseSettings):
     llm_provider: LLMProviderName = LLMProviderName.ANTHROPIC
     llm_model: str = "claude-opus-5-5"
     anthropic_api_key: SecretStr | None = None
+    # Thinking is always on for claude-opus-5-5; effort controls its depth and cost.
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    llm_max_tokens: int = Field(default=32000, ge=256, le=128000)
+    llm_timeout_seconds: float = Field(default=180.0, ge=5)
+    # Server-side refusal fallbacks (beta): if the model declines, the API retries on a
+    # fallback model inside the same call.
+    llm_refusal_fallback: bool = True
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     sparse_model: str = "Qdrant/bm25"
     embedding_batch_size: int = Field(default=32, ge=1, le=512)
     model_cache_dir: str | None = None  # fastembed / tokenizer cache; None = library default
     qdrant_collection_prefix: str = "chunks"
-    reranker_model: str = "BAAI/bge-reranker-base"
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+
+    # --- Retrieval defaults (overridable per request by evaluators) ----------
+    retrieval_candidates: int = Field(default=50, ge=1, le=500)
+    rerank_candidates: int = Field(default=20, ge=1, le=200)  # CPU latency, see docs/benchmarks
+    rerank_top_k: int = Field(default=8, ge=1, le=50)
+    max_chunks_per_document: int = Field(default=4, ge=1, le=50)
+    context_token_budget: int = Field(default=6000, ge=256, le=200000)
+    min_rerank_score: float | None = None  # sufficiency gate; calibrated in the evaluation phase
+    history_turns: int = Field(default=6, ge=0, le=50)
 
     # --- Rate limiting -----------------------------------------------------
     rate_limit_per_minute: int = Field(default=60, ge=1)
     login_rate_limit_per_minute: int = Field(default=10, ge=1)
+    search_rate_limit_per_minute: int = Field(default=60, ge=1)
+    chat_rate_limit_per_minute: int = Field(default=20, ge=1)
 
     # --- Readiness ---------------------------------------------------------
     readiness_timeout_seconds: float = Field(default=2.0, gt=0, le=30)

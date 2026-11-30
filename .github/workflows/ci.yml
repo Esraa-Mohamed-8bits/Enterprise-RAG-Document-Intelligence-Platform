@@ -96,6 +96,6 @@ jobs:
         run: docker build --target api -t nexadocs-api:ci backend
       - name: Build worker image
         run: docker build --target worker -t nexadocs-worker:ci backend
-      - name: API image contains no worker dependencies
+      - name: API image contains no document parsers or OCR
         run: |
-          docker run --rm nexadocs-api:ci python -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) for m in ('fastembed','pypdf','pytesseract')))"
+          docker run --rm nexadocs-api:ci python -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) for m in ('pypdf','pytesseract','docx','pypdfium2')))"

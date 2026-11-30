@@ -26,14 +26,19 @@ dependencies = [
     "qdrant-client>=1.20,<1.21",  # keep within one minor version of the server (v1.20.x)
     "celery[redis]>=5.4,<6",
     "boto3>=1.34",
+    "anthropic>=1.17,<2",
 ]
 
 [project.optional-dependencies]
-# Ingestion workers: parsers, OCR bindings and ONNX embedding models. The API image
-# does not install these.
-worker = [
+# ONNX models (embeddings, BM25, reranker, tokenizer): needed by the API at query time
+# and by the workers at ingestion time.
+ml = [
     "fastembed>=0.5,<1",
     "tokenizers>=0.20",
+]
+# Ingestion workers: document parsers and OCR bindings. The API image does not install these.
+worker = [
+    "nexadocs-backend[ml]",
     "pypdf>=5,<8",
     "pypdfium2>=4.30",
     "pytesseract>=0.3.10",
@@ -73,8 +78,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "N", "SIM"]
 ignore = ["S101"]  # assert is fine in tests
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106"]
+"tests/**" = ["S105", "S106", "E501"]  # long literal fixtures read better unwrapped
 "scripts/**" = ["E501", "S311"]
+"app/llm/prompts.py" = ["E501"]  # prompt text reads better unwrapped
 
 [tool.mypy]
 python_version = "3.12"

@@ -14,6 +14,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--embedding-model", default="BAAI/bge-small-en-v1.5")
     parser.add_argument("--sparse-model", default="Qdrant/bm25")
+    parser.add_argument(
+        "--reranker-model", default=None, help="also fetch a cross-encoder (API image)"
+    )
     args = parser.parse_args()
     cache_dir = os.environ.get("NEXA_MODEL_CACHE_DIR")
 
@@ -22,9 +25,15 @@ def main() -> None:
     dense = FastEmbedDense(args.embedding_model, cache_dir=cache_dir)
     sparse = FastEmbedSparse(args.sparse_model, cache_dir=cache_dir)
     counter = HuggingFaceTokenCounter(args.embedding_model)
+    reranked = ""
+    if args.reranker_model:
+        from app.adapters.reranker import FastEmbedReranker
+
+        scores = FastEmbedReranker(args.reranker_model, cache_dir=cache_dir).score("q", ["q"])
+        reranked = f" reranker={args.reranker_model} score={scores[0]:.2f}"
     print(  # build log output
         f"dense={args.embedding_model} dim={dense.dimension} "
-        f"sparse={sparse.model_id} tokens('hello world')={counter.count('hello world')}"
+        f"sparse={sparse.model_id} tokens('hello world')={counter.count('hello world')}{reranked}"
     )
 
 

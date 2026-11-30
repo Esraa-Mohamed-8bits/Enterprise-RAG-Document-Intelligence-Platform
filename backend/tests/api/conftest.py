@@ -29,13 +29,16 @@ from app.adapters.fakes import (
     TermFrequencySparse,
     WhitespaceTokenCounter,
 )
+from app.adapters.reranker import OverlapReranker
 from app.adapters.storage import LocalFileStorage
 from app.core.security import hash_password
 from app.db.engine import to_async_dsn
 from app.db.session import make_session_factory
 from app.ingestion.pipeline import IngestionDeps, JobOutcome, run_ingestion
+from app.llm.fake_provider import FakeLLM
 from app.main import create_app
 from app.services.rate_limit import InMemoryRateLimiter
+from app.wiring import QueryModels
 from app.workers.queue import RecordingTaskQueue
 from tests.conftest import make_settings
 
@@ -143,6 +146,13 @@ def api(db: DbHelper, tmp_path: Path) -> Iterator[TestClient]:
         storage=LocalFileStorage(settings.local_storage_path),
         vector_index=InMemoryVectorIndex(),
         task_queue=RecordingTaskQueue(),
+        llm=FakeLLM(),
+        query_models=QueryModels(
+            embedder=HashEmbedding(dimension=32),
+            sparse=TermFrequencySparse(),
+            reranker=OverlapReranker(),
+            counter=WhitespaceTokenCounter(),
+        ),
     )
     with TestClient(app) as client:
         yield client
@@ -184,6 +194,11 @@ def run_jobs(client: TestClient) -> list[JobOutcome]:
         return [await run_ingestion(job_id, deps) for job_id in jobs]
 
     return run_async(client, body)
+
+
+def llm_of(client: TestClient) -> FakeLLM:
+    llm: FakeLLM = client.app.state.llm  # type: ignore[attr-defined]
+    return llm
 
 
 def index_of(client: TestClient) -> InMemoryVectorIndex:
