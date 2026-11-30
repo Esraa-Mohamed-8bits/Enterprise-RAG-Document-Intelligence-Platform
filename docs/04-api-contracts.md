@@ -117,78 +117,86 @@ Permission model (`app/services/authz.py`): viewer = read; editor = read + write
 The uploader always receives a write grant. Managing a workspace never implies reading
 restricted content. Documents the caller cannot view return `404`.
 
-### Search ⏳ (Phase 4)
-`POST /search`
+### Search ✅ (Phase 4)
+`POST /search` (rate limit `NEXA_SEARCH_RATE_LIMIT_PER_MINUTE`)
 ```jsonc
 // request
 {
-  "query": "termination notice period",
-  "workspace_ids": ["uuid"],            // optional; intersected with the caller's access
+  "query": "termination notice period",            // 1-1000 chars
+  "workspace_ids": ["uuid"],                        // optional; can only narrow the caller's access
   "filters": {"collection_ids": [], "document_ids": [], "mime_types": [], "tags": []},
-  "top_k": 10,
-  "strategy": "hybrid",                 // dense | bm25 | hybrid (admins/evaluators may pass a full config)
-  "rerank": true
+  "options": {"strategy": "hybrid", "rerank": true, "multi_query": 0, "compress": false, "top_k": 8}  // all optional
 }
 // response
 {
+  "trace_id": "uuid", "query": "...", "search_queries": ["..."],
   "results": [{
-    "chunk_id": "uuid", "document_id": "uuid", "document_title": "...",
+    "chunk_id": "uuid", "document_id": "uuid", "document_title": "...", "workspace_id": "uuid",
     "page_start": 4, "page_end": 4, "section_path": ["8. Termination"],
     "excerpt": "...either party may terminate with ninety (90) days written notice...",
-    "highlights": [[12, 48]], "score": 0.87,
-    "scores": {"dense_rank": 2, "bm25_rank": 1, "rerank": 0.87}
+    "score": 5.67, "scores": {"dense_rank": 2, "bm25_rank": 1, "fused": 0.0325, "rerank": 5.67},
+    "flags": []                                     // prompt-injection screening flags of the chunk
   }],
-  "trace_id": "uuid", "timings_ms": {"embed": 9, "dense": 21, "bm25": 7, "rerank": 140, "total": 190}
+  "sufficient": true, "reason": null,             // reasons: no_accessible_documents | no_results | low_relevance
+  "timings_ms": {"search": 21, "hydrate": 7, "rerank": 140, "total": 190}
 }
 ```
-`GET /search/history` → the caller's recent queries (from `retrieval_traces`).
+`GET /search/history?limit` → `[{trace_id, query, result_count, created_at}]` (the caller's searches).
 
-### Conversations / QA ⏳ (Phase 4)
+### Conversations / QA ✅ (Phase 4)
 | Method | Path | Notes |
 |---|---|---|
-| GET/POST | `/conversations` | `{workspace_id, title?}` |
-| GET/DELETE | `/conversations/{id}` | owner only |
-| GET | `/conversations/{id}/messages` | messages with citations |
-| POST | `/conversations/{id}/messages` | `Accept: text/event-stream` → SSE; otherwise `200 AnswerOut` |
-| POST | `/messages/{id}/feedback` | `{value: 1|-1, comment?}` |
+| POST | `/conversations` | `{workspace_id, title?}`. The caller must be able to read the workspace (`404` otherwise) |
+| GET | `/conversations` | the caller's conversations, most recent first |
+| GET / DELETE | `/conversations/{id}` | owner only, and only while they can still read the workspace (`404` otherwise) |
+| GET | `/conversations/{id}/messages` | messages with stored citations and `details` (evidence, explanation, conflicts, unsupported sentences, sources) |
+| POST | `/conversations/{id}/messages` | `{content (≤ 4000), filters?, options?}`. With `Accept: text/event-stream` → SSE, otherwise JSON (`200` answer, `503` if the LLM is unavailable). Rate limit `NEXA_CHAT_RATE_LIMIT_PER_MINUTE`; `429 quota_exceeded` when the organisation's monthly token budget is used up |
+| POST | `/messages/{id}/feedback` | `{value: 1 \| -1, comment?}` → `204` |
 
-Request: `{"content": "What is the notice period?", "filters": {...}, "options": {"strategy": "hybrid"}}`
-
-SSE event stream (each `data:` is JSON):
+SSE events (each `data:` is JSON):
 
 | event | data |
 |---|---|
-| `status` | `{"stage": "retrieving"|"reranking"|"generating"}` |
-| `sources` | `[{"ordinal":1,"chunk_id","document_id","document_title","page_start","page_end","excerpt"}]` — sent before generation |
-| `token` | `{"text": "..."}` |
-| `answer` | final `AnswerOut` (below) after citation validation |
-| `error` | error envelope body |
+| `status` | `{"stage": "retrieving" \| "generating"}` |
+| `sources` | `[{ordinal, chunk_id, document_id, document_title, page_start, page_end, section_path, excerpt, score, flags}]`, sent before generation (empty when evidence is insufficient) |
+| `token` | `{"text": "..."}`: incremental `answer_markdown` (not yet validated) |
+| `restart` | `{}`: discard streamed tokens (the provider switched to a fallback model mid-answer) |
+| `answer` | final validated `AnswerOut`. **Authoritative**: replaces the streamed text |
+| `error` | `{code: "llm_unavailable", message, message_id}` |
 | `done` | `{"message_id": "uuid"}` |
 
 ```jsonc
 // AnswerOut
 {
   "message_id": "uuid",
-  "status": "answered" | "insufficient" | "conflict",
-  "answer_markdown": "The notice period is 90 days [S1]. ...",
-  "evidence": [{"ordinal": 1, "quote": "...ninety (90) days written notice...", "document_id": "uuid",
-                "document_title": "...", "page_start": 4, "page_end": 4}],
-  "explanation": "Generated reasoning that connects the evidence (clearly labelled as such).",
-  "conflicts": [{"topic": "notice period", "ordinals": [1, 3], "note": "2022 version says 60 days"}],
+  "status": "answered" | "insufficient" | "conflict" | "error",
+  "answer_markdown": "The notice period is 90 days [S1].",          // sanitised: no HTML, links or images
+  "evidence": [{"ordinal": 1, "quote": "...ninety (90) days written notice...",   // verbatim from the source
+                "document_id": "uuid", "document_title": "...", "page_start": 4, "page_end": 4}],
+  "explanation": "generated reasoning, kept separate from the evidence",
+  "conflicts": [{"topic": "notice period", "sources": ["S1", "S3"], "note": "2022 version says 60 days"}],
+  "citations": [ /* the cited sources, same shape as the `sources` event */ ],
+  "unsupported_sentences": ["sentences without any citation"],
   "unsupported_citations_removed": 0,
+  "reason": "no_results",                                            // only when status = insufficient before generation
   "usage": {"input_tokens": 5120, "output_tokens": 410, "cost_usd": 0.0287, "latency_ms": 4210}
 }
 ```
 
-### Document intelligence ⏳ (Phase 4–5)
-| Method | Path | Body |
-|---|---|---|
-| POST | `/documents/{id}/summarize` | `{style: "brief"|"detailed"|"bullets", max_words?}` |
-| POST | `/documents/compare` | `{document_ids: [a, b], aspects?: ["obligations", "dates"]}` → aligned differences with citations |
-| POST | `/documents/{id}/questions` | `{count: 10, difficulty?}` → generated questions with source chunks |
-| POST | `/documents/{id}/extract` | `{schema: <JSON Schema>, instructions?}` → JSON validated against the schema + per-field citations |
+When retrieval finds nothing sufficient, the answer is `insufficient` and **no generation
+call is made**. A model refusal yields `status: "error"`; the call is still billed and
+recorded.
 
-Long-running variants return `202 {job_id}` with `GET /jobs/{job_id}`.
+### Document intelligence ✅ partially (Phase 4)
+| Method | Path | Body → Response | Status |
+|---|---|---|---|
+| POST | `/documents/{id}/summarize` | `{style: "brief"\|"detailed"\|"bullets"}` → `{summary_markdown, citations:[{ordinal, chunk_id, chunk_index, page_start, page_end, section_path}], unsupported_citations_removed, truncated, llm_calls}` | ✅ |
+| POST | `/documents/{id}/extract` | `{schema: <JSON Schema object>, instructions?}` → `{data, citations:[{field, ...chunk location}], invalid_citations_removed, truncated}`; `422` for unsupported schemas | ✅ |
+| POST | `/documents/compare` | `{document_ids: [a, b], aspects?}` → aligned differences with citations | ⏳ Phase 5 |
+| POST | `/documents/{id}/questions` | `{count, difficulty?}` → generated questions with source chunks | ⏳ Phase 5 |
+
+Both implemented endpoints require read access to the document (`404` otherwise), share
+the chat rate limit, and check the monthly budget.
 
 ### Analytics ⏳ (Phase 6)
 `GET /analytics/usage?from&to&group_by=day|user|workspace` → queries, tokens, cost, p50/p95 latency.

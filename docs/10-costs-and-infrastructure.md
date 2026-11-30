@@ -49,7 +49,15 @@ Levers, all to be decided by measured quality rather than assumed: fewer/shorter
 sources (reranking + compression), lower `effort`, prompt caching of the static
 system prompt, the sufficiency gate (no LLM call when evidence is missing), and
 optionally a smaller model for auxiliary steps if evaluation shows no quality loss.
-Per-org monthly token budgets stop runaway spend.
+Per-org monthly token budgets stop runaway spend (implemented in Phase 4:
+`organizations.settings.monthly_token_budget`, enforced before every LLM-backed request).
+Real per-call tokens and cost are recorded in `usage_events` using the versioned price
+table in `backend/app/llm/pricing.py`.
+
+Server-side refusal fallbacks are enabled by default. A request the primary model
+declines is re-run on a fallback model and billed at that model's rates. Tokens are
+recorded either way; a fallback model missing from the price table is recorded with
+cost 0 and its model name, for review.
 
 **Evaluation runs** also cost tokens: a 300-question generation run with an LLM judge
 is roughly 300 × (answer + ~3 judge calls). Retrieval-only experiments cost nothing in

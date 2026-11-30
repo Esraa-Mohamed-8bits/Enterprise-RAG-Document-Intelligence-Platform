@@ -6,10 +6,12 @@ asking user is allowed to read, cite exact pages and excerpts, and say so when t
 evidence is insufficient or the documents disagree. The retrieval and answer quality is
 measured with a reproducible evaluation framework.
 
-> **Status: Phase 3 of 9 complete** (architecture; backend with authentication,
-> tenancy, roles and audit logging; and the full document ingestion pipeline with
-> OCR, chunking, embeddings and Qdrant indexing). Question answering, search endpoints,
-> evaluation and the frontend are designed (see `docs/`) but **not implemented yet**. No evaluation results exist yet. None will be published
+> **Status: Phase 4 of 9 complete.** Working backend: authentication, tenancy, roles,
+> audit logging, the document ingestion pipeline (OCR, chunking, embeddings, Qdrant),
+> hybrid search with reranking, and grounded question answering with validated
+> citations, streaming and conversations. The evaluation framework and the frontend
+> are designed (see `docs/`) but **not implemented yet**. No retrieval or answer-quality
+> numbers exist yet. No evaluation results exist yet. None will be published
 > until the evaluation framework produces them.
 
 ## What exists today
@@ -27,9 +29,12 @@ measured with a reproducible evaluation framework.
 | Document ingestion: upload validation (type sniffing, size limits, ZIP-bomb checks, dedupe), PDF/DOCX/TXT/MD/CSV extraction with Tesseract OCR for scanned pages, cleaning, structure-aware chunking, BGE + BM25 embeddings (fastembed/ONNX), Qdrant indexing, re-indexing, deletion with purge, per-document permissions, status events (SSE) | ✅ `/api/v1/.../documents`, `backend/app/ingestion` |
 | Celery workers (crash-safe, idempotent jobs, retries, reconciler) | ✅ `backend/app/workers` |
 | Measured ingestion throughput | ✅ [benchmark](docs/benchmarks/ingestion.md) |
-| Tests: 215, run against real PostgreSQL, Redis, Qdrant, the real embedding models and Tesseract. They cover unit, API, property-based chunking, migration, concurrency, crash recovery and end-to-end retrieval. Strict mypy and ruff | ✅ `backend/tests` |
+| Tests: 280, run against real PostgreSQL, Redis, Qdrant, the real embedding and reranker models and Tesseract. They cover unit, API, property-based (chunking, JSON streaming), migration, concurrency, crash recovery, isolation, citation validation, prompt-injection framing and end-to-end retrieval. The Claude adapter is tested against the real SDK with a mocked transport; no live API call was made. Strict mypy and ruff | ✅ `backend/tests` |
 | Docker Compose (PostgreSQL, Redis, Qdrant, migrations, API, worker, beat), multi-target Dockerfile (lean API image, worker image with Tesseract and models built in, both non-root), GitHub Actions CI | ✅ |
-| Search and question-answering endpoints, chat, evaluation, frontend | ⏳ Phases 4–9 ([roadmap](docs/09-roadmap.md)) |
+| Retrieval: dense + BM25 hybrid (RRF or weighted), metadata filters, follow-up condensation, multi-query, cross-encoder reranking, compression, sufficiency gate, one rewrite-and-retry, authorization re-checked in PostgreSQL | ✅ `backend/app/retrieval` |
+| Grounded answers with Claude (`claude-opus-5-5`, structured output, streaming, refusal fallback): citations, verbatim evidence, conflicts, "insufficient information", server-side validation | ✅ `POST /api/v1/conversations/{id}/messages` (SSE or JSON) |
+| Search with history, conversations, feedback, document summaries and structured extraction, usage/cost accounting with per-organization budgets | ✅ `/api/v1/search`, `/api/v1/documents/{id}/summarize`, `/extract` |
+| Evaluation, document comparison, question generation, frontend, LLM tracing | ⏳ Phases 5–9 ([roadmap](docs/09-roadmap.md)) |
 
 ## Architecture at a glance
 

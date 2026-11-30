@@ -15,7 +15,7 @@ a test asserts that models and migrations never drift apart.
 |---|---|---|
 | `0001` | organizations, users, refresh_tokens, workspaces, workspace_memberships, collections, audit_log | 2 ✅ |
 | `0002` | documents, document_permissions, ingestion_jobs (+ `progress`), chunks | 3 ✅ |
-| planned | conversations, messages, citations, retrieval_traces, usage_events | 4 |
+| `0003` | conversations, messages (+ `payload`, `feedback_comment`), citations (+ `document_title`, `section_path`), retrieval_traces (+ `result_count`), usage_events (+ `cache_write_tokens`) | 4 ✅ |
 | planned | eval_runs | 5 |
 
 ## 1. Entity relationship overview

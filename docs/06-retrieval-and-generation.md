@@ -1,5 +1,10 @@
 # 06 — Retrieval & Answer Generation
 
+> Status: **implemented in Phase 4** (`backend/app/retrieval/`, `backend/app/answering/`,
+> `backend/app/llm/`). Notes below marked *As implemented* describe the code where it
+> differs from or refines the original design. No retrieval or answer-quality numbers
+> exist yet; they come from the Phase 5 evaluation.
+
 ## 1. Configurable retrieval pipeline
 
 Every stage is optional and driven by a typed `RetrievalConfig`; the full config is
@@ -33,20 +38,38 @@ flowchart LR
 
 ```python
 @dataclass(frozen=True)
-class RetrievalConfig:
+class RetrievalConfig:                    # app/retrieval/pipeline.py (as implemented)
     strategy: Literal["dense", "bm25", "hybrid"] = "hybrid"
-    fusion: Literal["rrf", "weighted"] = "rrf"
+    fusion: Literal["rrf", "weighted"] = "rrf"   # weighted only for single-query hybrid
     rrf_k: int = 60
-    dense_weight: float = 0.5            # used by "weighted" fusion
-    candidates_per_retriever: int = 50
+    dense_weight: float = 0.5
+    candidates: int = 50                  # per retriever, per query
     condense_followups: bool = True
-    multi_query: int = 0                 # 0 = off; N paraphrases otherwise
+    multi_query: int = 0                  # 0 = off; up to 3 per request
     rerank: bool = True
-    rerank_top_k: int = 8
-    min_rerank_score: float | None = None  # sufficiency gate threshold (calibrated on dev split)
+    rerank_candidates: int = 20           # CPU latency, see benchmarks/reranking.md
+    top_k: int = 8
+    max_chunks_per_document: int = 4      # diversity cap for multi-document questions
+    min_rerank_score: float | None = None # sufficiency gate; uncalibrated -> off
     compress: bool = False
     context_token_budget: int = 6000
+    retry_with_rewrite: bool = True       # one LLM rewrite when nothing relevant is found
 ```
+
+*As implemented:*
+- **Hydration.** Index hits carry no text. Text is loaded from PostgreSQL through the
+  authorization predicate, the second isolation layer. A candidate the index returned
+  but PostgreSQL rejects is logged as `security.hydration_rejected_candidates`, unless
+  it is only a stale version of a document being re-indexed.
+- **Deduplication.** Identical chunks (same `content_hash`) are collapsed before
+  reranking.
+- **Plain search** (`POST /search`) disables condensation and rewrite-and-retry. No LLM
+  is called unless the request asks for `multi_query`.
+- **Graceful degradation.** If the LLM fails during condensation, multi-query or
+  rewrite, retrieval continues with the original query.
+- **Tracing.** Every search and chat turn stores a `retrieval_trace`: the query, the
+  rewritten queries, the full config, the top 50 candidates with their dense, BM25,
+  fused and rerank scores, and per-stage timings.
 
 ### Stage notes
 
@@ -111,21 +134,37 @@ Streaming: tokens of `answer_markdown` stream to the client as they arrive; the
 validated `AnswerOut` replaces the streamed text at the end (`answer` SSE event).
 
 ### 2.4 Conversational memory
-Last N turns (default 6) verbatim + a rolling summary stored on `conversations.summary`
-once the history exceeds a token threshold. Memory is used for condensation and
-answer phrasing; it is never treated as a source of facts (facts must come from cited sources).
+The last `NEXA_HISTORY_TURNS` (6) turns are passed verbatim, truncated to 2 000
+characters each. `[S#]` markers are stripped from earlier answers so they cannot be
+confused with the new turn's numbering. Memory is used for condensation and answer
+phrasing; it is never treated as a source of facts, which must come from cited sources.
+The rolling summary (`conversations.summary`) for very long conversations is **not
+implemented yet**.
+
+### 2.5 Streaming (as implemented)
+The answer is schema-constrained JSON. Its `answer_markdown` field is decoded
+incrementally as tokens arrive (`app/answering/streaming.py`, property-tested on
+arbitrary chunk boundaries and escape sequences) and streamed as SSE `token` events.
+The validated `answer` event that follows is authoritative:
+- if validation removed citations, it differs from the streamed text;
+- a `restart` event tells the client to discard streamed text after a server-side
+  refusal fallback.
+
+If the client disconnects mid-stream, the question is stored but the answer is not.
 
 ## 3. Advanced features (built on the same pipeline)
 
 | Feature | Approach |
 |---|---|
-| Semantic search | Retrieval pipeline without generation; excerpts + highlights |
-| Summarisation | Map-reduce over a document's chunks in order (section-level summaries → document summary), citations to sections/pages |
-| Multi-document QA | Standard pipeline with per-document diversity cap (max M chunks per document) so one long file cannot crowd out others |
-| Document comparison | Align sections of A and B by embedding similarity of headings/content; LLM describes differences per aligned pair with citations to both |
-| Question generation | Sample representative chunks (cluster centroids) → generate questions + answer spans; reused to bootstrap evaluation candidates (human-reviewed before use) |
-| Structured extraction | User JSON Schema → constrained structured output per document; each field carries the source chunk; values validated against the schema |
-| Knowledge organisation | Auto-suggested tags/collections from document embeddings clustering + LLM labels; suggestions require user confirmation |
+| Feature | Approach | Status |
+|---|---|---|
+| Semantic search | Retrieval pipeline without generation; excerpts and provenance | ✅ Phase 4 |
+| Summarisation | Map-reduce over the chunks in order: map groups of ~12 k tokens with **global** `[S#]` numbering, then reduce while keeping the citations. Citations are validated against the real chunks; at most 20 map calls (`truncated` flag) | ✅ Phase 4 |
+| Multi-document QA | Standard pipeline with a per-document diversity cap (4 chunks per document) | ✅ Phase 4 |
+| Structured extraction | The user's JSON Schema is normalised to strict structured-output form: objects closed, all fields required, values nullable (null = not found), at most 50 properties and depth 4. Per-field citations are validated. Covers the first ~30 k tokens of the document (`truncated` flag) | ✅ Phase 4 |
+| Document comparison | Align sections of A and B by embedding similarity of headings/content; the LLM describes differences per aligned pair with citations to both | ⏳ Phase 5 |
+| Question generation | Sample representative chunks, generate questions with answer spans; reused to bootstrap evaluation candidates (human-reviewed before use) | ⏳ Phase 5 |
+| Knowledge organisation | Suggested tags/collections from embedding clusters plus LLM labels; suggestions require user confirmation | ⏳ later |
 
 ## 4. Optional GraphRAG module (gated by evaluation)
 

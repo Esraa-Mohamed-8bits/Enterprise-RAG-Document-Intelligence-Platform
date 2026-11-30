@@ -87,9 +87,17 @@ triggers a re-index into a new collection (blue/green), never mixing vector spac
 
 ## ADR-005 — Reranking: cross-encoder
 
-Default **`BAAI/bge-reranker-base`**; compare with `cross-encoder/ms-marco-MiniLM-L-6-v2`
-(much faster) and `BAAI/bge-reranker-v2-m3` (multilingual). Reranks the fused top-50
-to top-k. Whether reranking is worth its latency is an explicit experiment.
+*Revised in Phase 4 after measurement* ([benchmarks/reranking.md](benchmarks/reranking.md)).
+On a 4-vCPU CPU, reranking 30 passages took about 1.1 s with
+`Xenova/ms-marco-MiniLM-L-6-v2` and about 7.1 s with `BAAI/bge-reranker-base`. Both
+put the right passage first on the sanity check.
+
+Default: **MiniLM-L-6** (via fastembed/ONNX), reranking the fused top **20**
+(`NEXA_RERANK_CANDIDATES`) down to top-k (8). `bge-reranker-base` and
+`bge-reranker-v2-m3` (multilingual) remain options for the Phase 5 quality comparison.
+Even MiniLM does not meet the 800 ms search target on this CPU, so that target needs
+a GPU, fewer candidates or shorter passages; the Phase 7 load tests will decide.
+Whether reranking is worth its latency at all is an explicit experiment.
 
 ## ADR-006 — LLM provider: Anthropic Claude behind an `LLMProvider` port
 
@@ -104,8 +112,22 @@ to top-k. Whether reranking is worth its latency is an explicit experiment.
   provider-independent and testable.
 - Using a cheaper model for auxiliary steps (query condensation, LLM-as-judge) is an
   option to evaluate, not a default; it is decided by measured quality per step.
+- *As implemented (Phase 4):*
+  - Every call streams.
+  - Thinking is always on for this model; depth is set with `output_config.effort`
+    (`NEXA_LLM_EFFORT`, default `medium`). No sampling parameters are sent.
+  - Answers use structured outputs (`output_config.format` with a JSON schema).
+  - The static system prompt is marked cacheable.
+  - **Server-side refusal fallbacks** (beta `server-side-fallback-2026-07-01`,
+    `fallbacks: "default"`) are on by default (`NEXA_LLM_REFUSAL_FALLBACK`). If the
+    model declines, the API re-runs the request on a fallback model in the same call,
+    and the adapter discards the declined partial output.
+  - Errors are classified as retryable by status code (408/409/429/5xx, including 529).
+  - The adapter is tested against the real SDK with a mocked HTTP transport. No live
+    API call has been made from this repository's tests (there was no key in the
+    development environment).
 
-## ADR-007 — Orchestration: plain Python pipeline + LangGraph for the chat workflow
+## ADR-007 — Orchestration: plain Python pipeline (LangGraph not adopted)
 
 | Option | Verdict |
 |---|---|
@@ -115,6 +137,18 @@ to top-k. Whether reranking is worth its latency is an explicit experiment.
 
 Selected LangChain utilities (e.g. text splitters) may be used inside adapters when
 they save real work; they never own security-relevant logic.
+
+*Revised in Phase 4:* **LangGraph was not adopted.** The implemented chat workflow is:
+condense → retrieve → gate → (one rewrite-and-retry) → answer or abstain → validate.
+That is a linear flow with one bounded retry and no tool calls, no human-in-the-loop
+pauses and no long-running state that needs checkpointing. Conversation state already
+lives in PostgreSQL (`conversations`, `messages`). In code it is an explicit async
+generator (`app/answering/service.py`) of about 250 lines, tested end to end. LangGraph
+would add a dependency and a layer of indirection between us and the exact prompts and
+filters we audit, without any measured benefit.
+
+**Revisit if** the workflow gains tool use, multi-step plans, human approval steps or
+durable resumable runs. Those are LangGraph's strengths.
 
 ## ADR-008 — Background jobs: Celery + Redis
 
@@ -167,7 +201,7 @@ RBAC, regardless of identity provider.
 
 | Need | Choice | Alternatives |
 |---|---|---|
-| LLM tracing | **Langfuse** (MIT core, self-hostable → traces with document excerpts stay in our infrastructure) | LangSmith (proprietary SaaS; self-hosting is an enterprise offering) |
+| LLM tracing | **Langfuse** (MIT core, self-hostable → traces with document excerpts stay in our infrastructure). *Deferred to Phase 8.* Phase 4 records per-request retrieval traces (queries, config, candidate ranks, per-stage timings) in `retrieval_traces` and per-call tokens/cost in `usage_events`, which cover evaluation and cost analytics without an extra service. | LangSmith (proprietary SaaS; self-hosting is an enterprise offering) |
 | Metrics | Prometheus client + Grafana dashboards | CloudWatch (used for infra metrics on AWS) |
 | Logs | structlog JSON → stdout → CloudWatch Logs | |
 
