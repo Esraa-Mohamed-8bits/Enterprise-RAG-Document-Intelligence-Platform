@@ -7,8 +7,16 @@ is also where authorisation is re-checked.
 Conventions: UUID primary keys (`gen_random_uuid()`), `timestamptz` everywhere,
 every tenant-owned table carries `org_id` (enables composite indexes and Postgres
 row-level security), soft delete via `deleted_at` where users can delete.
-This DDL is the design contract; Phase 2 implements it as SQLAlchemy models + Alembic
-migrations.
+This DDL is the design contract. Each phase implements its tables as SQLAlchemy models
+(`backend/app/db/models.py`) plus an Alembic migration (`backend/migrations/versions/`);
+a test asserts that models and migrations never drift apart.
+
+| Migration | Tables | Phase |
+|---|---|---|
+| `0001` | organizations, users, refresh_tokens, workspaces, workspace_memberships, collections, audit_log | 2 ✅ |
+| planned | documents, document_permissions, ingestion_jobs, chunks | 3 |
+| planned | conversations, messages, citations, retrieval_traces, usage_events | 4 |
+| planned | eval_runs | 5 |
 
 ## 1. Entity relationship overview
 
@@ -61,6 +69,7 @@ CREATE TABLE users (
     failed_logins  integer NOT NULL DEFAULT 0,
     locked_until   timestamptz,
     last_login_at  timestamptz,
+    password_changed_at timestamptz,                  -- drives the access-token "pwv" claim
     created_at     timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_users_org ON users(org_id);

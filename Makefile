@@ -1,4 +1,4 @@
-.PHONY: help venv install lint typecheck test test-integration check up down logs
+.PHONY: help venv install lint typecheck test test-integration check migrate bootstrap up down logs
 
 VENV ?= .venv
 PY := $(abspath $(VENV))/bin/python
@@ -19,13 +19,19 @@ lint:  ## Ruff lint + format check
 typecheck:  ## mypy (strict)
 	cd backend && $(BIN)/mypy app tests
 
-test:  ## Unit tests (integration tests skip unless enabled)
+test:  ## All tests; DB/Redis-backed ones skip unless NEXA_TEST_DATABASE_URL / NEXA_TEST_REDIS_URL are set
 	cd backend && $(PY) -m pytest -q
 
 test-integration:  ## Integration tests (needs NEXA_DATABASE_URL / NEXA_REDIS_URL / NEXA_JWT_SECRET)
 	cd backend && NEXA_RUN_INTEGRATION=1 $(PY) -m pytest -q -m integration
 
 check: lint typecheck test  ## Everything CI runs, locally
+
+migrate:  ## Apply database migrations (needs NEXA_DATABASE_URL)
+	cd backend && $(BIN)/alembic upgrade head
+
+bootstrap:  ## Create the first org + owner: make bootstrap ORG="Acme" SLUG=acme EMAIL=a@acme.com NAME="Ada"
+	cd backend && $(PY) -m app.cli bootstrap --org-name "$(ORG)" --org-slug "$(SLUG)" --email "$(EMAIL)" --full-name "$(NAME)"
 
 up:  ## Start the local stack (requires .env)
 	docker compose up -d --build

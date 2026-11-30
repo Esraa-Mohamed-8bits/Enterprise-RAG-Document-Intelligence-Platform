@@ -65,6 +65,13 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr
     jwt_access_ttl_seconds: int = Field(default=900, ge=60, le=3600)
     jwt_refresh_ttl_seconds: int = Field(default=60 * 60 * 24 * 7, ge=3600)
+    jwt_issuer: str = "nexadocs"
+    jwt_audience: str = "nexadocs-api"
+    # None = secure cookies only when deployed (staging/production).
+    refresh_cookie_secure: bool | None = None
+    max_failed_logins: int = Field(default=5, ge=1, le=100)
+    lockout_seconds: int = Field(default=900, ge=60)
+    password_min_length: int = Field(default=12, ge=8, le=128)
 
     # --- Object storage ----------------------------------------------------
     storage_backend: StorageBackend = StorageBackend.LOCAL
@@ -87,6 +94,7 @@ class Settings(BaseSettings):
 
     # --- Rate limiting -----------------------------------------------------
     rate_limit_per_minute: int = Field(default=60, ge=1)
+    login_rate_limit_per_minute: int = Field(default=10, ge=1)
 
     # --- Readiness ---------------------------------------------------------
     readiness_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
@@ -135,6 +143,12 @@ class Settings(BaseSettings):
     @property
     def is_deployed(self) -> bool:
         return self.environment in (Environment.STAGING, Environment.PRODUCTION)
+
+    @property
+    def cookie_secure(self) -> bool:
+        if self.refresh_cookie_secure is not None:
+            return self.refresh_cookie_secure
+        return self.is_deployed
 
     @property
     def max_upload_bytes(self) -> int:

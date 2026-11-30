@@ -18,6 +18,10 @@ dependencies = [
     "asyncpg>=0.29",
     "redis>=5.0",
     "httpx>=0.27",
+    "alembic>=1.13,<2",
+    "argon2-cffi>=23.1",
+    "pyjwt>=2.9,<3",
+    "email-validator>=2.1",
 ]
 
 [project.optional-dependencies]

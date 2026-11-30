@@ -6,10 +6,11 @@ asking user is allowed to read, cite exact pages and excerpts, and say so when t
 evidence is insufficient or the documents disagree. The retrieval and answer quality is
 measured with a reproducible evaluation framework.
 
-> **Status: Phase 1 of 9 complete** (requirements, architecture and a runnable backend
-> skeleton). Document ingestion, retrieval, answering and the frontend are designed
-> (see `docs/`) but **not implemented yet**. No evaluation results exist yet. None will
-> be published until the evaluation framework produces them.
+> **Status: Phase 2 of 9 complete** (architecture, plus a working backend with
+> authentication, organisations, users, workspaces, roles and audit logging).
+> Document ingestion, retrieval, answering and the frontend are designed (see `docs/`)
+> but **not implemented yet**. No evaluation results exist yet. None will be published
+> until the evaluation framework produces them.
 
 ## What exists today
 
@@ -18,9 +19,14 @@ measured with a reproducible evaluation framework.
 | Design documents (requirements, architecture, ADRs, schema, API, pipelines, security, evaluation, roadmap, costs) | ✅ `docs/` |
 | FastAPI service skeleton: settings with fail-fast secret validation, JSON logging with secret redaction, a single error envelope, request IDs, security headers, liveness/readiness probes (PostgreSQL, Redis, Qdrant) | ✅ `backend/app` |
 | Domain types (`AccessScope`, which fails closed) and ports for LLM, embeddings, reranker, vector index and storage | ✅ `backend/app/domain`, `backend/app/ports` |
-| Tests: 39 unit and 1 integration (real PostgreSQL and Redis), strict mypy, ruff | ✅ `backend/tests` |
-| Docker Compose (PostgreSQL, Redis, Qdrant, API), Dockerfile (non-root), GitHub Actions CI | ✅ |
-| Auth, documents, ingestion, retrieval, chat, evaluation, frontend | ⏳ Phases 2–9 ([roadmap](docs/09-roadmap.md)) |
+| PostgreSQL schema for identity and tenancy as SQLAlchemy models + Alembic migration (tested up/down and against the models) | ✅ `backend/app/db`, `backend/migrations` |
+| Authentication: argon2id passwords, 15-min JWT access tokens, rotating refresh tokens with reuse detection, account lockout, password change | ✅ `/api/v1/auth/*` |
+| Organisations, users, workspaces, memberships, collections with role-based access control | ✅ `/api/v1/org/*`, `/api/v1/workspaces/*` |
+| Rate limiting (Redis) and an append-only audit log | ✅ |
+| Bootstrap CLI for the first organisation and owner | ✅ `python -m app.cli bootstrap` |
+| Tests: 110 (unit, API against real PostgreSQL, Redis, migrations, concurrency), strict mypy, ruff | ✅ `backend/tests` |
+| Docker Compose (PostgreSQL, Redis, Qdrant, migrations, API), Dockerfile (non-root), GitHub Actions CI | ✅ |
+| Documents, ingestion, retrieval, chat, evaluation, frontend | ⏳ Phases 3–9 ([roadmap](docs/09-roadmap.md)) |
 
 ## Architecture at a glance
 
@@ -69,13 +75,15 @@ make install
 make check
 ```
 
-`make check` runs ruff, strict mypy and the unit tests. Unit tests need no running
-services.
+`make check` runs ruff, strict mypy and the tests. Without database settings, only the
+tests that need no services run; the rest are skipped.
 
-To run the integration tests against your own PostgreSQL and Redis:
+To also run the API, migration and Redis tests, point them at a PostgreSQL server
+whose user may create databases (each test session creates and drops its own) and at
+a Redis instance:
 
 ```bash
-NEXA_DATABASE_URL=postgresql://user:pass@localhost:5432/nexadocs NEXA_REDIS_URL=redis://localhost:6379/0 NEXA_JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" make test-integration
+NEXA_TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/postgres NEXA_TEST_REDIS_URL=redis://localhost:6379/1 make test
 ```
 
 ### Run the full stack with Docker Compose
@@ -95,7 +103,16 @@ make up
 curl -s localhost:8000/api/v1/health/ready
 ```
 
-Interactive API docs are at http://localhost:8000/api/v1/docs.
+Compose runs the database migrations before the API starts. There is no public
+sign-up, so create the first organisation and its owner with the CLI. It prompts
+for the password (or reads `NEXA_BOOTSTRAP_PASSWORD`) and never takes it as an argument:
+
+```bash
+docker compose run --rm api python -m app.cli bootstrap --org-name "Acme Corp" --org-slug acme --email owner@acme.example.com --full-name "Ada Owner"
+```
+
+Then log in at `POST /api/v1/auth/login`. Interactive API docs are at
+http://localhost:8000/api/v1/docs.
 
 ## Configuration
 

@@ -17,7 +17,9 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.db.engine import create_engine
+from app.db.session import make_session_factory
 from app.health.checks import DependencyCheck, postgres_check, qdrant_check, redis_check
+from app.services.rate_limit import RateLimiter, RedisRateLimiter
 
 logger = get_logger(__name__)
 
@@ -26,23 +28,19 @@ def create_app(
     settings: Settings | None = None,
     *,
     dependency_checks: Sequence[DependencyCheck] | None = None,
+    rate_limiter: RateLimiter | None = None,
 ) -> FastAPI:
     """Build the application.
 
-    ``dependency_checks`` lets tests inject fake readiness probes; when omitted,
-    real PostgreSQL / Redis / Qdrant clients are created in the lifespan.
+    Tests may inject ``dependency_checks`` (fake readiness probes) and a
+    ``rate_limiter`` (in-memory). The database engine and Redis client are always
+    created; neither connects until first use.
     """
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.settings = settings
-        if dependency_checks is not None:
-            app.state.dependency_checks = list(dependency_checks)
-            yield
-            return
-
         engine = create_engine(settings)
         redis = Redis.from_url(settings.redis_url.get_secret_value())
         qdrant_headers = (
@@ -51,13 +49,16 @@ def create_app(
             else None
         )
         qdrant = httpx.AsyncClient(base_url=settings.qdrant_url, headers=qdrant_headers)
+        app.state.settings = settings
         app.state.db_engine = engine
+        app.state.session_factory = make_session_factory(engine)
         app.state.redis = redis
-        app.state.dependency_checks = [
-            postgres_check(engine),
-            redis_check(redis),
-            qdrant_check(qdrant),
-        ]
+        app.state.rate_limiter = rate_limiter or RedisRateLimiter(redis)
+        app.state.dependency_checks = (
+            list(dependency_checks)
+            if dependency_checks is not None
+            else [postgres_check(engine), redis_check(redis), qdrant_check(qdrant)]
+        )
         logger.info("startup", environment=settings.environment.value, version=__version__)
         try:
             yield

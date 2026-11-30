@@ -32,25 +32,46 @@ OpenAPI document is served at `/api/v1/openapi.json` (disabled in production unl
 | GET | `/health/live` | `200 {"status":"ok","version":"0.1.0"}` — no dependency access |
 | GET | `/health/ready` | `200 {"status":"ready","checks":[{name,status,latency_ms,error}]}` or `503 {"status":"not_ready",...}`; errors expose only an exception class / `timeout`, never DSNs |
 
-### Auth ⏳ (Phase 2)
+### Auth ✅ (Phase 2)
 | Method | Path | Body → Response |
 |---|---|---|
-| POST | `/auth/login` | `{email, password}` → `{access_token, token_type:"bearer", expires_in}` + `Set-Cookie: refresh` |
-| POST | `/auth/refresh` | cookie → new access token, rotated refresh cookie (reuse ⇒ family revoked, 401) |
-| POST | `/auth/logout` | revokes refresh family → `204` |
-| GET | `/auth/me` | → `{id, email, full_name, org:{id,name}, org_role, workspaces:[{id,name,role}]}` |
+| POST | `/auth/login` | `{email, password}` → `{access_token, token_type:"bearer", expires_in}` + `Set-Cookie: nexa_refresh` (HttpOnly, SameSite=Strict, `Path=/api/v1/auth`, Secure when deployed). Wrong password, unknown email, locked and inactive accounts all return the **same** `401`. Rate-limited per account and per IP. |
+| POST | `/auth/refresh` | cookie → new access token + rotated refresh cookie. Presenting an already-rotated token revokes the whole token family (`401`, audited as `auth.refresh_reuse_detected`). |
+| POST | `/auth/logout` | revokes the refresh-token family, clears the cookie → `204` |
+| GET | `/auth/me` | → `{id, email, full_name, org_role, org:{id,name,slug,created_at}, workspaces:[{id,name,role}]}` |
+| POST | `/auth/change-password` | `{current_password, new_password}` → `204`; invalidates all access tokens (password-version claim) and refresh tokens |
 
-### Organisation & users ⏳ (Phase 2, admin only)
-`GET/POST /org/users`, `PATCH/DELETE /org/users/{user_id}` (role, active), `GET /org/audit-log`.
+Access tokens are HS256 JWTs (15 min) with `sub, org, typ, iss, aud, iat, nbf, exp, jti, pwv`. The user row is re-read on every request, so deactivation and role changes apply immediately.
 
-### Workspaces & collections ⏳ (Phase 2)
-| Method | Path | Notes |
-|---|---|---|
-| GET/POST | `/workspaces` | list mine / create (org admin) |
-| GET/PATCH/DELETE | `/workspaces/{ws}` | delete = archive |
-| GET/POST/DELETE | `/workspaces/{ws}/members[/{user_id}]` | `{user_id, role: admin|editor|viewer}` |
-| GET/POST | `/workspaces/{ws}/collections` | `{name, description}` |
-| PATCH/DELETE | `/workspaces/{ws}/collections/{id}` | |
+### Organisation & users ✅ (Phase 2)
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/org` | any member | the caller's organisation |
+| GET | `/org/users` | org admin | `?limit&cursor&include_inactive&q` → `{items, next_cursor}` (keyset by email) |
+| POST | `/org/users` | org admin | `{email, full_name, password, org_role}` → `201`; only owners may create admins/owners; `409` duplicate email; `422` password policy |
+| PATCH | `/org/users/{id}` | org admin | `{full_name?, org_role?, is_active?}`; owners-only for admin/owner accounts; cannot change own role or deactivate self; an org always keeps ≥ 1 active owner |
+| DELETE | `/org/users/{id}` | org admin | **deactivates** (never hard-deletes) and revokes all sessions → `200 UserOut` |
+| GET | `/org/directory` | any member | `?q&limit` → `[{id, email, full_name}]` of active users (for adding workspace members) |
+| GET | `/org/audit-log` | org admin | `?limit&cursor&action&actor_user_id` → newest first |
+
+There is no public sign-up. The first organisation and owner are created with the CLI: `python -m app.cli bootstrap` (see README).
+
+### Workspaces & collections ✅ (Phase 2)
+| Method | Path | Required | Notes |
+|---|---|---|---|
+| GET | `/workspaces` | — | member workspaces (org admins: all), `?include_archived`; each with `my_role` and `permissions` |
+| POST | `/workspaces` | org admin | creator becomes workspace admin; `409` duplicate name |
+| GET | `/workspaces/{ws}` | visible | |
+| PATCH | `/workspaces/{ws}` | manage | `{name?, description?, archived?}`; archived workspaces reject other edits until unarchived |
+| DELETE | `/workspaces/{ws}` | manage | archives (`200 WorkspaceOut`) |
+| GET | `/workspaces/{ws}/members` | visible | |
+| POST | `/workspaces/{ws}/members` | manage | `{user_id, role}`; user must be an active member of the same org (`404` otherwise); `409` if already a member |
+| PATCH / DELETE | `/workspaces/{ws}/members/{user_id}` | manage | the last workspace admin cannot be demoted or removed (`409`) |
+| GET | `/workspaces/{ws}/collections` | read | |
+| POST / PATCH | `/workspaces/{ws}/collections[/{id}]` | write | `{name, description?}`; `409` duplicate name in workspace |
+| DELETE | `/workspaces/{ws}/collections/{id}` | manage | |
+
+Permission model (`app/services/authz.py`): viewer = read; editor = read + write; workspace admin = read + write + manage. Org owners/admins get **manage on every workspace but not read**: managing a workspace does not grant access to its documents. Workspaces the caller cannot see return `404`. Writes to an archived workspace return `409`.
 
 ### Documents ⏳ (Phase 3)
 | Method | Path | Request → Response |

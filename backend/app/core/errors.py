@@ -30,10 +30,24 @@ class AppError(Exception):
     status_code: int = status.HTTP_400_BAD_REQUEST
     code: str = "bad_request"
 
-    def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.details = details or {}
+        self.headers = headers or {}
+
+
+class InvalidInputError(AppError):
+    """Semantically invalid input that passed schema validation (e.g. password policy)."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "validation_error"
 
 
 class NotFoundError(AppError):
@@ -104,7 +118,9 @@ def error_body(code: str, message: str, details: dict[str, Any] | None = None) -
 async def _app_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
     logger.info("app_error", code=exc.code, status_code=exc.status_code, error_message=exc.message)
-    headers = {"WWW-Authenticate": "Bearer"} if isinstance(exc, AuthenticationError) else None
+    headers = dict(exc.headers)
+    if isinstance(exc, AuthenticationError):
+        headers.setdefault("WWW-Authenticate", "Bearer")
     return JSONResponse(
         status_code=exc.status_code,
         content=error_body(exc.code, exc.message, exc.details),

@@ -16,6 +16,8 @@ RUN groupadd --system --gid 10001 app \
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
     pip install --no-index --find-links=/wheels nexadocs-backend
 WORKDIR /srv
+COPY alembic.ini ./
+COPY migrations ./migrations
 RUN mkdir -p /srv/storage && chown app:app /srv/storage
 USER app
 EXPOSE 8000

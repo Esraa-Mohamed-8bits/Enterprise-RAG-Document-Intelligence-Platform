@@ -17,15 +17,15 @@ model that also receives instructions); API ↔ LLM provider (external).
 
 | Threat | Control |
 |---|---|
-| **S**poofing — credential stuffing | argon2id hashes; per-account + per-IP login rate limits; progressive lockout; OIDC/MFA via IdP (Phase 7) |
-| **S**poofing — token theft | 15-min access JWT (HS256, secret ≥ 32 chars from secrets manager; `aud`, `iss`, `exp`, `jti` validated); refresh tokens opaque, hashed at rest, rotated, reuse ⇒ family revoked; httpOnly/Secure/SameSite=Strict cookie |
+| **S**poofing — credential stuffing | argon2id hashes (hashing off the event loop); per-account + per-IP login rate limits; lockout after N failures; identical responses and timing for unknown email, wrong password, locked and inactive accounts; OIDC/MFA via IdP (Phase 7) |
+| **S**poofing — token theft | 15-min access JWT (HS256 pinned, secret ≥ 32 chars from secrets manager; `aud`, `iss`, `exp`, `typ` validated); a password-version claim (`pwv`) invalidates all access tokens on password change; the user row is re-read per request so deactivation is immediate; refresh tokens opaque, SHA-256-hashed at rest, rotated on every use, reuse ⇒ whole family revoked; httpOnly/Secure/SameSite=Strict cookie scoped to `/api/v1/auth` (implemented in Phase 2) |
 | **T**ampering — uploads | magic-byte sniffing, allowlist, size caps, ZIP-bomb checks, parsing only in sandboxed workers with timeouts/memory limits; no macro execution; files never served inline from our origin (presigned S3 URLs with `Content-Disposition: attachment`) |
 | **R**epudiation | append-only `audit_log` for auth, permission, upload, delete, export events with request ids |
 | **I**nformation disclosure — cross-tenant retrieval | layered isolation (§3) |
 | **I**nformation disclosure — error/log leakage | generic 500s; validation errors never echo input; readiness never exposes DSNs; secret-named log keys redacted (all implemented in Phase 1 and tested) |
 | **I**nformation disclosure — prompt injection exfiltration | §4 |
 | **D**enial of service | Redis rate limits per user/route class; upload size caps; per-org concurrent ingestion caps; LLM token budgets per org; request timeouts |
-| **E**levation of privilege | RBAC checks in service layer (not only routers); org taken from token only; 404 for invisible resources; admin endpoints separately guarded and audited |
+| **E**levation of privilege | RBAC checks in the service layer (not only routers); org taken from the token and re-validated against the user row; 404 for invisible resources; only owners manage admin/owner accounts; nobody changes their own role; ≥ 1 active owner per org and ≥ 1 admin per workspace, with owner changes serialised by a row lock (tested with concurrent requests); every change audited |
 
 ## 3. Tenant & document isolation — defence in depth
 
@@ -50,6 +50,11 @@ model that also receives instructions); API ↔ LLM provider (external).
 6. ACL changes (`acl_mode`, grants, membership removal) take effect immediately because
    steps 1 and 3 read PostgreSQL per request; the Qdrant `restricted` payload is updated
    synchronously before the API returns.
+
+### Known limitations (accepted for now)
+- Logging out revokes refresh tokens; an already-issued access token stays valid until it expires (≤ 15 min) unless the password is changed or the user deactivated.
+- Two browser tabs refreshing with the same refresh token at the same moment look like token reuse and end the session (strict by design).
+- The fixed-window rate limiter can admit up to 2× the limit across a window boundary, and fails open if Redis is down.
 
 ## 4. Prompt injection in documents
 
