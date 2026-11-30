@@ -14,7 +14,7 @@ a test asserts that models and migrations never drift apart.
 | Migration | Tables | Phase |
 |---|---|---|
 | `0001` | organizations, users, refresh_tokens, workspaces, workspace_memberships, collections, audit_log | 2 ✅ |
-| planned | documents, document_permissions, ingestion_jobs, chunks | 3 |
+| `0002` | documents, document_permissions, ingestion_jobs (+ `progress`), chunks | 3 ✅ |
 | planned | conversations, messages, citations, retrieval_traces, usage_events | 4 |
 | planned | eval_runs | 5 |
 

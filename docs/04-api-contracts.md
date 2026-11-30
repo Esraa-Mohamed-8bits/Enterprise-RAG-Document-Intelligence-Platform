@@ -73,19 +73,21 @@ There is no public sign-up. The first organisation and owner are created with th
 
 Permission model (`app/services/authz.py`): viewer = read; editor = read + write; workspace admin = read + write + manage. Org owners/admins get **manage on every workspace but not read**: managing a workspace does not grant access to its documents. Workspaces the caller cannot see return `404`. Writes to an archived workspace return `409`.
 
-### Documents ⏳ (Phase 3)
-| Method | Path | Request → Response |
-|---|---|---|
-| POST | `/workspaces/{ws}/documents` | `multipart/form-data`: `file`, optional `collection_id`, `title`, `tags[]`, `acl_mode` → `202 DocumentOut` · `409 {code:"conflict", details:{duplicate_of}}` · `413` · `415` |
-| GET | `/workspaces/{ws}/documents` | filters `collection_id, status, tag, mime_type, q(title)`, cursor pagination → `Page[DocumentOut]` |
-| GET | `/documents/{id}` | `DocumentOut` incl. `processing:{stage, progress, error_code}` |
-| PATCH | `/documents/{id}` | `{title?, collection_id?, tags?, acl_mode?}` (acl change propagates to Qdrant payload before 200) |
-| DELETE | `/documents/{id}` | `202` → status `deleting`; purge job removes vectors, chunks, blob |
-| POST | `/documents/{id}/reindex` | `202` new version job |
-| GET | `/documents/{id}/content?page=N` | page text + chunk boundaries for the citation viewer |
-| GET | `/documents/{id}/download` | `302` to a 60-second presigned URL (after authz) |
-| GET/PUT/DELETE | `/documents/{id}/permissions[/{user_id}]` | restricted-document ACL |
-| GET | `/documents/{id}/events` | SSE: processing status updates |
+### Documents ✅ (Phase 3)
+| Method | Path | Requires | Request → Response |
+|---|---|---|---|
+| POST | `/workspaces/{ws}/documents` | workspace write | `multipart/form-data`: `file`, optional `title`, `collection_id`, `tags` (repeatable), `acl_mode` (`workspace`\|`restricted`) → `202 DocumentOut` (status `queued`) · `409` duplicate (`details.duplicate_of`) · `413` too large · `415` unsupported or mismatched type · `422` corrupt / zip bomb / unknown collection (`details.error_code`) |
+| GET | `/workspaces/{ws}/documents` | visible workspace | `?status&collection_id&tag&mime_type&q&limit&cursor` → `{items: DocumentOut[], next_cursor}`, newest first. Restricted documents appear only to grantees and workspace managers |
+| GET | `/documents/{id}` | view | `DocumentOut` |
+| PATCH | `/documents/{id}` | write (`acl_mode` needs manage_acl) | `{title?, collection_id? (null clears), tags?, acl_mode?}`; changes to ACL, collection or tags are written to the vector index **before** commit (`503` if the index is unreachable, and the change is rolled back) |
+| DELETE | `/documents/{id}` | write | `202`; invisible immediately, purged asynchronously |
+| POST | `/documents/{id}/reindex` | write | `202 DocumentOut` (new version job); `409` if a job is already queued/running. The previous version keeps serving until the new one activates |
+| GET | `/documents/{id}/content` | read | `?page&limit&offset` → `{document_id, version, chunks:[{chunk_index, text, page_start, page_end, section_path, char_start, char_end, token_count, ocr_confidence, injection_flags}]}` |
+| GET | `/documents/{id}/download` | read | S3: `302` to a 60-second presigned URL (SigV4, `Content-Disposition: attachment`). Local storage: the bytes, sent as `application/octet-stream` with `attachment`, `nosniff` and `no-store`. Audited |
+| GET | `/documents/{id}/permissions` | manage_acl | `[{user_id, email, full_name, permission, granted_at}]` |
+| PUT | `/documents/{id}/permissions/{user_id}` | manage_acl | `{permission: read\|write}`; the user must be an active workspace member (`422` otherwise) |
+| DELETE | `/documents/{id}/permissions/{user_id}` | manage_acl | `204`; takes effect on the next request |
+| GET | `/documents/{id}/events` | view | `text/event-stream`: `event: status` with `{status, processing, error_code}` on every change, then `event: done` (`event: gone` if access is lost) |
 
 ```jsonc
 // DocumentOut
@@ -94,11 +96,26 @@ Permission model (`app/services/authz.py`): viewer = read; editor = read + write
   "title": "Q3 Supplier Agreement", "original_filename": "supplier.pdf",
   "mime_type": "application/pdf", "size_bytes": 482113, "page_count": 14,
   "status": "queued|processing|indexed|failed|deleting",
-  "processing": {"stage": "embed", "progress": 0.6, "error_code": null},
-  "acl_mode": "workspace|restricted", "tags": ["legal"], "metadata": {"author": "..."},
-  "current_version": 1, "created_at": "...", "updated_at": "..."
+  "processing": {"job_status": "running", "version": 2, "stage": "index", "progress": 0.8, "attempt": 1, "error_code": null},
+  "acl_mode": "workspace|restricted", "tags": ["legal"],
+  "metadata": {"extracted": {"title": "...", "author": "...", "created": "..."}},
+  "current_version": 1, "error_code": null, "error_message": null,
+  "permissions": ["manage_acl", "read", "view", "write"],   // what the caller may do
+  "created_at": "...", "updated_at": "..."
 }
 ```
+
+**Document access model** (`app/services/documents.py`):
+
+| Action | Allowed when |
+|---|---|
+| view (metadata) | the caller can read it, or manages the workspace |
+| read (content, download, search) | workspace read **and** (`acl_mode = workspace` **or** a grant) |
+| write (edit, delete, reindex) | workspace write **and** (`acl_mode = workspace` **or** a write grant), **or** workspace manage |
+| manage_acl | workspace manage, or a write grant |
+
+The uploader always receives a write grant. Managing a workspace never implies reading
+restricted content. Documents the caller cannot view return `404`.
 
 ### Search ⏳ (Phase 4)
 `POST /search`

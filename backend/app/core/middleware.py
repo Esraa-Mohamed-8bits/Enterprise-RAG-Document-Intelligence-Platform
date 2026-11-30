@@ -6,12 +6,15 @@ Implemented as raw ASGI (not ``BaseHTTPMiddleware``) so that streaming responses
 
 from __future__ import annotations
 
+import json
+import re
 import time
 
 import structlog
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.errors import error_body
 from app.core.logging import get_logger
 from app.core.request_context import new_request_id, set_request_id
 
@@ -100,3 +103,83 @@ class SecurityHeadersMiddleware:
             await send(message)
 
         await self.app(scope, receive, send_wrapper)
+
+
+class BodySizeLimitMiddleware:
+    """Rejects oversized request bodies before they are read.
+
+    Requests with a ``Content-Length`` above the limit get ``413`` immediately.
+    Chunked bodies without a length are counted as they stream and the request is
+    aborted once the limit is crossed. Upload routes get a larger limit.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        default_limit: int,
+        upload_limit: int,
+        upload_path: re.Pattern[str],
+    ) -> None:
+        self.app = app
+        self.default_limit = default_limit
+        self.upload_limit = upload_limit
+        self.upload_path = upload_path
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        is_upload = scope.get("method") == "POST" and bool(
+            self.upload_path.fullmatch(scope.get("path", ""))
+        )
+        limit = self.upload_limit if is_upload else self.default_limit
+
+        declared = None
+        for name, value in scope.get("headers", []):
+            if name == b"content-length":
+                try:
+                    declared = int(value)
+                except ValueError:
+                    declared = None
+                break
+        if declared is not None and declared > limit:
+            await _reject_too_large(send, limit)
+            return
+
+        received = 0
+
+        async def limited_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise _BodyTooLargeError()
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except _BodyTooLargeError:
+            await _reject_too_large(send, limit)
+
+
+class _BodyTooLargeError(Exception):
+    pass
+
+
+async def _reject_too_large(send: Send, limit: int) -> None:
+    body = json.dumps(
+        error_body("payload_too_large", f"Request body exceeds {limit // (1024 * 1024) or 1} MB")
+    ).encode()
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 413,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
+        }
+    )
+    await send({"type": "http.response.body", "body": body})

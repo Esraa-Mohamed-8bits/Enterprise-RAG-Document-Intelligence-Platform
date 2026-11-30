@@ -6,10 +6,10 @@ asking user is allowed to read, cite exact pages and excerpts, and say so when t
 evidence is insufficient or the documents disagree. The retrieval and answer quality is
 measured with a reproducible evaluation framework.
 
-> **Status: Phase 2 of 9 complete** (architecture, plus a working backend with
-> authentication, organisations, users, workspaces, roles and audit logging).
-> Document ingestion, retrieval, answering and the frontend are designed (see `docs/`)
-> but **not implemented yet**. No evaluation results exist yet. None will be published
+> **Status: Phase 3 of 9 complete** (architecture; backend with authentication,
+> tenancy, roles and audit logging; and the full document ingestion pipeline with
+> OCR, chunking, embeddings and Qdrant indexing). Question answering, search endpoints,
+> evaluation and the frontend are designed (see `docs/`) but **not implemented yet**. No evaluation results exist yet. None will be published
 > until the evaluation framework produces them.
 
 ## What exists today
@@ -24,9 +24,12 @@ measured with a reproducible evaluation framework.
 | Organisations, users, workspaces, memberships, collections with role-based access control | ✅ `/api/v1/org/*`, `/api/v1/workspaces/*` |
 | Rate limiting (Redis) and an append-only audit log | ✅ |
 | Bootstrap CLI for the first organisation and owner | ✅ `python -m app.cli bootstrap` |
-| Tests: 110 (unit, API against real PostgreSQL, Redis, migrations, concurrency), strict mypy, ruff | ✅ `backend/tests` |
-| Docker Compose (PostgreSQL, Redis, Qdrant, migrations, API), Dockerfile (non-root), GitHub Actions CI | ✅ |
-| Documents, ingestion, retrieval, chat, evaluation, frontend | ⏳ Phases 3–9 ([roadmap](docs/09-roadmap.md)) |
+| Document ingestion: upload validation (type sniffing, size limits, ZIP-bomb checks, dedupe), PDF/DOCX/TXT/MD/CSV extraction with Tesseract OCR for scanned pages, cleaning, structure-aware chunking, BGE + BM25 embeddings (fastembed/ONNX), Qdrant indexing, re-indexing, deletion with purge, per-document permissions, status events (SSE) | ✅ `/api/v1/.../documents`, `backend/app/ingestion` |
+| Celery workers (crash-safe, idempotent jobs, retries, reconciler) | ✅ `backend/app/workers` |
+| Measured ingestion throughput | ✅ [benchmark](docs/benchmarks/ingestion.md) |
+| Tests: 215, run against real PostgreSQL, Redis, Qdrant, the real embedding models and Tesseract. They cover unit, API, property-based chunking, migration, concurrency, crash recovery and end-to-end retrieval. Strict mypy and ruff | ✅ `backend/tests` |
+| Docker Compose (PostgreSQL, Redis, Qdrant, migrations, API, worker, beat), multi-target Dockerfile (lean API image, worker image with Tesseract and models built in, both non-root), GitHub Actions CI | ✅ |
+| Search and question-answering endpoints, chat, evaluation, frontend | ⏳ Phases 4–9 ([roadmap](docs/09-roadmap.md)) |
 
 ## Architecture at a glance
 
@@ -86,6 +89,14 @@ a Redis instance:
 NEXA_TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/postgres NEXA_TEST_REDIS_URL=redis://localhost:6379/1 make test
 ```
 
+The vector-index contract tests and the end-to-end test also need a Qdrant server,
+Tesseract (`apt install tesseract-ocr`), and permission to download the embedding models
+on first run:
+
+```bash
+NEXA_TEST_QDRANT_URL=http://localhost:6333 NEXA_TEST_QDRANT_API_KEY=your-key NEXA_TEST_MODELS=1 make test
+```
+
 ### Run the full stack with Docker Compose
 
 ```bash
@@ -111,7 +122,9 @@ for the password (or reads `NEXA_BOOTSTRAP_PASSWORD`) and never takes it as an a
 docker compose run --rm api python -m app.cli bootstrap --org-name "Acme Corp" --org-slug acme --email owner@acme.example.com --full-name "Ada Owner"
 ```
 
-Then log in at `POST /api/v1/auth/login`. Interactive API docs are at
+Then log in at `POST /api/v1/auth/login`, create a workspace, and upload documents with
+`POST /api/v1/workspaces/{id}/documents`. The `worker` service processes them, and
+`GET /api/v1/documents/{id}/events` streams their progress. Interactive API docs are at
 http://localhost:8000/api/v1/docs.
 
 ## Configuration

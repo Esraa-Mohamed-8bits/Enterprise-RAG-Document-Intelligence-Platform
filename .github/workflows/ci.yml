@@ -37,8 +37,28 @@ jobs:
         ports: ["6379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.20.2
+        env:
+          QDRANT__SERVICE__API_KEY: ci-only-qdrant-key
+          QDRANT__TELEMETRY_DISABLED: "true"
+        ports: ["6333:6333"]
+    env:
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
     steps:
       - uses: actions/checkout@v4
+      - name: Install Tesseract OCR
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Cache embedding models
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/.cache/fastembed
+            /home/runner/.cache/huggingface
+          key: models-bge-small-en-v1.5-bm25-v1
+      - name: Wait for Qdrant
+        run: |
+          for i in $(seq 1 30); do curl -sf localhost:6333/readyz && exit 0; sleep 2; done; exit 1
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -59,6 +79,9 @@ jobs:
           # Database-backed API tests create (and drop) their own throwaway databases here.
           NEXA_TEST_DATABASE_URL: postgresql://ci:ci-only-password@localhost:5432/nexadocs_ci
           NEXA_TEST_REDIS_URL: redis://localhost:6379/1
+          NEXA_TEST_QDRANT_URL: http://localhost:6333
+          NEXA_TEST_QDRANT_API_KEY: ci-only-qdrant-key
+          NEXA_TEST_MODELS: "1"
           NEXA_JWT_SECRET: ci-ephemeral-jwt-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
         run: python -m pytest -q
 
@@ -70,4 +93,9 @@ jobs:
       - name: Validate compose file
         run: cp .env.example .env && docker compose config --quiet
       - name: Build API image
-        run: docker build -t nexadocs-api:ci backend
+        run: docker build --target api -t nexadocs-api:ci backend
+      - name: Build worker image
+        run: docker build --target worker -t nexadocs-worker:ci backend
+      - name: API image contains no worker dependencies
+        run: |
+          docker run --rm nexadocs-api:ci python -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) for m in ('fastembed','pypdf','pytesseract')))"

@@ -152,7 +152,7 @@ def test_forged_and_expired_tokens_rejected(api: TestClient, db: DbHelper) -> No
     assert api.get(ME, headers=_forge({**good, "pwv": 1})).status_code == 401
     other_org = db.org()
     assert api.get(ME, headers=_forge({**good, "org": str(other_org)})).status_code == 401
-    unsigned = jwt.encode(good, key=None, algorithm="none")
+    unsigned = jwt.encode(good, key=None, algorithm="none")  # type: ignore[arg-type]
     assert api.get(ME, headers={"Authorization": f"Bearer {unsigned}"}).status_code == 401
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 
@@ -15,13 +16,26 @@ from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
-from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
+from app.core.middleware import (
+    BodySizeLimitMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.db.engine import create_engine
 from app.db.session import make_session_factory
 from app.health.checks import DependencyCheck, postgres_check, qdrant_check, redis_check
+from app.ports.storage import ObjectStorage
+from app.ports.tasks import TaskQueue
+from app.ports.vector_index import VectorIndex
 from app.services.rate_limit import RateLimiter, RedisRateLimiter
+from app.wiring import build_storage, build_vector_index
+from app.workers.config import make_celery
+from app.workers.queue import CeleryTaskQueue
 
 logger = get_logger(__name__)
+
+DEFAULT_BODY_LIMIT = 1024 * 1024  # JSON bodies
+MULTIPART_OVERHEAD = 1024 * 1024
 
 
 def create_app(
@@ -29,12 +43,15 @@ def create_app(
     *,
     dependency_checks: Sequence[DependencyCheck] | None = None,
     rate_limiter: RateLimiter | None = None,
+    storage: ObjectStorage | None = None,
+    vector_index: VectorIndex | None = None,
+    task_queue: TaskQueue | None = None,
 ) -> FastAPI:
     """Build the application.
 
-    Tests may inject ``dependency_checks`` (fake readiness probes) and a
-    ``rate_limiter`` (in-memory). The database engine and Redis client are always
-    created; neither connects until first use.
+    Tests may inject fakes for readiness probes, the rate limiter, object storage,
+    the vector index and the task queue. The database engine and Redis client are
+    always created; neither connects until first use.
     """
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
@@ -54,6 +71,10 @@ def create_app(
         app.state.session_factory = make_session_factory(engine)
         app.state.redis = redis
         app.state.rate_limiter = rate_limiter or RedisRateLimiter(redis)
+        app.state.storage = storage or build_storage(settings)
+        # The API never embeds documents, so it does not need the vector dimension.
+        app.state.vector_index = vector_index or build_vector_index(settings, dense_dimension=None)
+        app.state.task_queue = task_queue or CeleryTaskQueue(make_celery(settings))
         app.state.dependency_checks = (
             list(dependency_checks)
             if dependency_checks is not None
@@ -92,6 +113,12 @@ def create_app(
             allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
             expose_headers=["X-Request-ID"],
         )
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        default_limit=DEFAULT_BODY_LIMIT,
+        upload_limit=settings.max_upload_bytes + MULTIPART_OVERHEAD,
+        upload_path=re.compile(rf"{re.escape(settings.api_prefix)}/workspaces/[^/]+/documents"),
+    )
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_deployed)
     app.add_middleware(RequestContextMiddleware)
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -65,13 +66,17 @@ class RedisRateLimiter:
 
 
 class InMemoryRateLimiter:
-    """Single-process limiter for tests and local development."""
+    """Single-process limiter for tests and local development.
 
-    def __init__(self) -> None:
+    ``clock`` is injectable so tests are not sensitive to window boundaries.
+    """
+
+    def __init__(self, clock: Callable[[], float] = time.time) -> None:
         self._counts: dict[str, int] = {}
+        self._clock = clock
 
     async def hit(self, bucket: str, identity: str, limit: int, window_s: int) -> RateLimitResult:
-        start, reset = _window(window_s, time.time())
+        start, reset = _window(window_s, self._clock())
         key = _key(bucket, identity, start)
         self._counts[key] = self._counts.get(key, 0) + 1
         count = self._counts[key]

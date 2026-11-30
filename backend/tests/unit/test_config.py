@@ -61,6 +61,15 @@ def test_s3_backend_requires_bucket() -> None:
         ({"cors_origins": ["*"], "llm_provider": "anthropic", "anthropic_api_key": "k"}, "CORS"),
         ({"llm_provider": "fake"}, "fake LLM"),
         ({"llm_provider": "anthropic"}, "anthropic_api_key"),
+        (
+            {
+                "llm_provider": "anthropic",
+                "anthropic_api_key": "k",
+                "qdrant_api_key": "q",
+                "qdrant_url": "http://qdrant.internal:6333",
+            },
+            "https",
+        ),
     ],
 )
 def test_production_guards(overrides: dict[str, object], message: str) -> None:

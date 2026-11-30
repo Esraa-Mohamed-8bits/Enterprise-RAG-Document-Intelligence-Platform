@@ -73,7 +73,18 @@ class Chunk:
     section_path: tuple[str, ...] = ()
     char_start: int | None = None
     char_end: int | None = None
+    collection_id: uuid.UUID | None = None
+    mime_type: str | None = None
+    tags: tuple[str, ...] = ()
     metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class SparseVector:
+    """Sparse term-weight vector (e.g. BM25 term frequencies; IDF is applied by the index)."""
+
+    indices: tuple[int, ...]
+    values: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True)

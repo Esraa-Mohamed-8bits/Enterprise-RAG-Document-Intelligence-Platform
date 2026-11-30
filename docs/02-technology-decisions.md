@@ -53,19 +53,30 @@ hybrid fusion, and independent scaling of the vector tier.
 - `VectorIndex` is a port; a pgvector adapter remains viable for small deployments
   that want one datastore, and will be benchmarked in the evaluation phase.
 
+**Versions:** server `qdrant/qdrant:v1.20.2` with `qdrant-client` 1.20.x. The client
+refuses to vouch for servers more than one minor version apart, so both are pinned
+together.
+
 **Revisit if:** operating Qdrant proves costly relative to scale, or evaluation shows
 Postgres FTS hybrid is within noise of BM25 hybrid on our dataset.
 
-## ADR-004 — Embeddings: Hugging Face sentence-transformers, local inference
+## ADR-004 — Embeddings: Hugging Face models, local inference via fastembed (ONNX)
 
-Starting default: **`BAAI/bge-small-en-v1.5`** (384-d, MIT) — fast on CPU, strong for
-its size. Candidates benchmarked in Phase 5:
+Starting default: **`BAAI/bge-small-en-v1.5`** (384-d, MIT), which is fast on CPU and
+strong for its size.
+
+*Revised in Phase 3:* models run through **fastembed** (ONNX Runtime), not
+sentence-transformers. It runs the same Hugging Face models without PyTorch, which keeps
+the worker image far smaller. It also provides `Qdrant/bm25` sparse vectors, so dense
+and keyword encoding share one dependency. Token counting for chunking uses the model's
+own Hugging Face tokenizer (`tokenizers`). Candidates benchmarked in Phase 5 (all
+available in fastembed unless noted):
 
 | Model | Dim | Notes |
 |---|---|---|
 | BAAI/bge-small-en-v1.5 | 384 | Default; CPU-friendly |
 | BAAI/bge-base-en-v1.5 | 768 | Higher quality, ~3× slower |
-| intfloat/e5-base-v2 | 768 | Needs `query:` / `passage:` prefixes |
+| nomic-ai/nomic-embed-text-v1.5 | 768 | Long context; task prefixes |
 | BAAI/bge-m3 | 1024 | Multilingual, long context; GPU recommended |
 
 Local inference means document text is not sent to a third party for embedding and
@@ -114,9 +125,12 @@ they save real work; they never own security-relevant logic.
 | Arq | Async-native | Small ecosystem; our work is CPU-bound anyway |
 | Dramatiq | Clean API | LGPL; smaller ecosystem |
 
-**Decision:** Celery with Redis broker, `acks_late=True`, `task_reject_on_worker_lost=True`,
-idempotent tasks keyed by `ingestion_job.id`, separate queues (`ingest`, `ocr`, `default`)
-so slow OCR cannot starve normal ingestion. Revisit with SQS as broker on AWS if Redis
+**Decision:** Celery with a Redis broker, `acks_late=True`, `task_reject_on_worker_lost=True`
+and idempotent tasks keyed by `ingestion_job.id`. There are two queues: `ingest`, and
+`maintenance` for purges and the reconciler. OCR currently runs inside the ingestion
+task, because a document cannot be classified as scanned before it is parsed. A separate
+OCR queue is the planned next step if scanned-heavy workloads starve digital ones
+(see `benchmarks/ingestion.md`). Revisit with SQS as broker on AWS if Redis
 durability becomes a concern.
 
 ## ADR-009 — No multi-agent system
@@ -130,7 +144,7 @@ pipelines over the same retrieval layer.
 
 | Need | Choice | Why / rejected alternatives |
 |---|---|---|
-| Digital PDF text + layout | `pypdf` (BSD) + `pdfplumber` (MIT) for tables | PyMuPDF is faster but AGPL-3.0 — unsuitable for a closed enterprise product without a commercial licence. |
+| Digital PDF text | `pypdf` (BSD); outline/bookmarks → section paths | PyMuPDF is faster but AGPL-3.0, which is unsuitable for a closed enterprise product without a commercial licence. `pdfplumber` table extraction is not used yet (see 05 §10). |
 | Scanned PDFs | Tesseract (Apache-2.0) via `pytesseract`, pages rasterised with `pypdfium2` (Apache/BSD) | Cloud OCR (Textract) is an optional adapter for higher accuracy. |
 | DOCX | `python-docx` (MIT) — headings → section paths | |
 | CSV | stdlib `csv` with dialect sniffing; rows grouped into chunks with header repeated | |

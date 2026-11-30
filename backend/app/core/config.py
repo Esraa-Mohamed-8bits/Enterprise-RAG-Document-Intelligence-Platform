@@ -82,14 +82,32 @@ class Settings(BaseSettings):
 
     # --- Ingestion ---------------------------------------------------------
     max_upload_mb: int = Field(default=50, ge=1, le=1024)
-    chunk_size_tokens: int = Field(default=512, ge=64, le=4096)
+    # 448 + a heading prefix capped at 48 tokens stays within the 512-token input of
+    # BERT-style embedders (e.g. bge-small), so nothing is silently truncated.
+    chunk_size_tokens: int = Field(default=448, ge=64, le=4096)
     chunk_overlap_tokens: int = Field(default=64, ge=0)
+    heading_prefix_max_tokens: int = Field(default=48, ge=0, le=256)
+    ingest_timeout_seconds: int = Field(default=900, ge=30)
+    job_lease_seconds: int = Field(default=1800, ge=60)
+    max_ingest_attempts: int = Field(default=3, ge=1, le=10)
+    max_pdf_pages: int = Field(default=2000, ge=1)
+    docx_max_uncompressed_mb: int = Field(default=200, ge=1)
+    docx_max_compression_ratio: int = Field(default=100, ge=2)
+    ocr_enabled: bool = True
+    ocr_language: str = "eng"
+    ocr_dpi: int = Field(default=300, ge=72, le=600)
+    ocr_min_chars_per_page: int = Field(default=25, ge=0)
+    ocr_page_timeout_seconds: int = Field(default=60, ge=5)
 
     # --- Models ------------------------------------------------------------
     llm_provider: LLMProviderName = LLMProviderName.ANTHROPIC
     llm_model: str = "claude-opus-5-5"
     anthropic_api_key: SecretStr | None = None
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    sparse_model: str = "Qdrant/bm25"
+    embedding_batch_size: int = Field(default=32, ge=1, le=512)
+    model_cache_dir: str | None = None  # fastembed / tokenizer cache; None = library default
+    qdrant_collection_prefix: str = "chunks"
     reranker_model: str = "BAAI/bge-reranker-base"
 
     # --- Rate limiting -----------------------------------------------------
@@ -135,6 +153,8 @@ class Settings(BaseSettings):
             raise ValueError("jwt_secret looks like a placeholder value")
         if "*" in self.cors_origins:
             raise ValueError("wildcard CORS origin is not allowed outside local/test")
+        if self.qdrant_api_key is not None and not self.qdrant_url.startswith("https://"):
+            raise ValueError("qdrant_url must use https:// when an API key is configured")
         if self.llm_provider is LLMProviderName.FAKE:
             raise ValueError("the fake LLM provider cannot be used outside local/test")
         if self.llm_provider is LLMProviderName.ANTHROPIC and self.anthropic_api_key is None:

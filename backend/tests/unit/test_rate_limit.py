@@ -10,7 +10,7 @@ from app.services.rate_limit import InMemoryRateLimiter, RedisRateLimiter
 
 
 async def test_in_memory_limiter() -> None:
-    limiter = InMemoryRateLimiter()
+    limiter = InMemoryRateLimiter(clock=lambda: 0.0)
     results = [await limiter.hit("b", "alice", 3, 60) for _ in range(4)]
     assert [r.allowed for r in results] == [True, True, True, False]
     assert [r.remaining for r in results] == [2, 1, 0, 0]

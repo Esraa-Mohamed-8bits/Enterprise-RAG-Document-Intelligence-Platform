@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
@@ -21,10 +21,22 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.adapters.fakes import (
+    HashEmbedding,
+    InMemoryVectorIndex,
+    TermFrequencySparse,
+    WhitespaceTokenCounter,
+)
+from app.adapters.storage import LocalFileStorage
 from app.core.security import hash_password
+from app.db.engine import to_async_dsn
+from app.db.session import make_session_factory
+from app.ingestion.pipeline import IngestionDeps, JobOutcome, run_ingestion
 from app.main import create_app
 from app.services.rate_limit import InMemoryRateLimiter
+from app.workers.queue import RecordingTaskQueue
 from tests.conftest import make_settings
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -112,13 +124,71 @@ def db(database_url: str) -> Iterator[DbHelper]:
 
 
 @pytest.fixture
-def api(db: DbHelper) -> Iterator[TestClient]:
+def api(db: DbHelper, tmp_path: Path) -> Iterator[TestClient]:
+    """API client wired to fakes: local storage in tmp, in-memory vector index, and a
+    task queue that records jobs (run them with :func:`run_jobs`)."""
     settings = make_settings(
-        database_url=db.url, max_failed_logins=3, login_rate_limit_per_minute=20
+        database_url=db.url,
+        max_failed_logins=3,
+        login_rate_limit_per_minute=20,
+        local_storage_path=str(tmp_path / "storage"),
+        chunk_size_tokens=64,
+        chunk_overlap_tokens=8,
+        heading_prefix_max_tokens=8,
     )
-    app = create_app(settings, dependency_checks=[], rate_limiter=InMemoryRateLimiter())
+    app = create_app(
+        settings,
+        dependency_checks=[],
+        rate_limiter=InMemoryRateLimiter(clock=lambda: 1_000_000.0),  # one fixed window
+        storage=LocalFileStorage(settings.local_storage_path),
+        vector_index=InMemoryVectorIndex(),
+        task_queue=RecordingTaskQueue(),
+    )
     with TestClient(app) as client:
         yield client
+
+
+def ingestion_deps(client: TestClient, session_factory: Any) -> IngestionDeps:
+    state = client.app.state  # type: ignore[attr-defined]
+    return IngestionDeps(
+        settings=state.settings,
+        session_factory=session_factory,
+        storage=state.storage,
+        embedder=HashEmbedding(dimension=32),
+        sparse=TermFrequencySparse(),
+        counter=WhitespaceTokenCounter(),
+        index=state.vector_index,
+    )
+
+
+def run_async[T](client: TestClient, body: Callable[[IngestionDeps], Awaitable[T]]) -> T:
+    """Run worker-side code against the test database in a fresh event loop."""
+
+    async def main() -> T:
+        settings = client.app.state.settings  # type: ignore[attr-defined]
+        engine = create_async_engine(to_async_dsn(settings.database_url.get_secret_value()))
+        try:
+            return await body(ingestion_deps(client, make_session_factory(engine)))
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(main())
+
+
+def run_jobs(client: TestClient) -> list[JobOutcome]:
+    """Drain recorded ingestion jobs through the real pipeline (like a worker would)."""
+    queue: RecordingTaskQueue = client.app.state.task_queue  # type: ignore[attr-defined]
+    jobs, queue.ingest[:] = list(queue.ingest), []
+
+    async def body(deps: IngestionDeps) -> list[JobOutcome]:
+        return [await run_ingestion(job_id, deps) for job_id in jobs]
+
+    return run_async(client, body)
+
+
+def index_of(client: TestClient) -> InMemoryVectorIndex:
+    index: InMemoryVectorIndex = client.app.state.vector_index  # type: ignore[attr-defined]
+    return index
 
 
 # --- Seeding helpers -------------------------------------------------------------------

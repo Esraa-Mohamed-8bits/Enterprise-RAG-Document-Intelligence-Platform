@@ -29,6 +29,7 @@ def test_upgrade_downgrade_upgrade(scratch_db: str) -> None:
     expected = {
         "organizations", "users", "refresh_tokens", "workspaces",
         "workspace_memberships", "collections", "audit_log", "alembic_version",
+        "documents", "document_permissions", "ingestion_jobs", "chunks",
     }  # fmt: skip
     assert _tables(scratch_db) == expected
 

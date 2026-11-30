@@ -19,7 +19,7 @@ model that also receives instructions); API ↔ LLM provider (external).
 |---|---|
 | **S**poofing — credential stuffing | argon2id hashes (hashing off the event loop); per-account + per-IP login rate limits; lockout after N failures; identical responses and timing for unknown email, wrong password, locked and inactive accounts; OIDC/MFA via IdP (Phase 7) |
 | **S**poofing — token theft | 15-min access JWT (HS256 pinned, secret ≥ 32 chars from secrets manager; `aud`, `iss`, `exp`, `typ` validated); a password-version claim (`pwv`) invalidates all access tokens on password change; the user row is re-read per request so deactivation is immediate; refresh tokens opaque, SHA-256-hashed at rest, rotated on every use, reuse ⇒ whole family revoked; httpOnly/Secure/SameSite=Strict cookie scoped to `/api/v1/auth` (implemented in Phase 2) |
-| **T**ampering — uploads | magic-byte sniffing, allowlist, size caps, ZIP-bomb checks, parsing only in sandboxed workers with timeouts/memory limits; no macro execution; files never served inline from our origin (presigned S3 URLs with `Content-Disposition: attachment`) |
+| **T**ampering — uploads | Implemented in Phase 3:<br>• body-size middleware (`413` before the body is read);<br>• extension allowlist plus magic-byte sniffing that must agree;<br>• DOCX ZIP-bomb limits (entries, expanded size, ratio);<br>• parsing only in workers, with soft/hard time limits; the API image does not even contain the parsers;<br>• no macro execution;<br>• server-generated storage keys, plus path-traversal checks in the storage adapter;<br>• downloads always as `attachment` + `application/octet-stream` + `nosniff`, or presigned SigV4 S3 URLs valid for 60 s |
 | **R**epudiation | append-only `audit_log` for auth, permission, upload, delete, export events with request ids |
 | **I**nformation disclosure — cross-tenant retrieval | layered isolation (§3) |
 | **I**nformation disclosure — error/log leakage | generic 500s; validation errors never echo input; readiness never exposes DSNs; secret-named log keys redacted (all implemented in Phase 1 and tested) |
@@ -48,8 +48,17 @@ model that also receives instructions); API ↔ LLM provider (external).
    after permission revocation and document deletion (revocation must take effect on
    the very next request).
 6. ACL changes (`acl_mode`, grants, membership removal) take effect immediately because
-   steps 1 and 3 read PostgreSQL per request; the Qdrant `restricted` payload is updated
-   synchronously before the API returns.
+   steps 1 and 3 read PostgreSQL per request. The Qdrant `restricted`, collection and tag
+   payloads are updated **before** the database change commits; if Qdrant is unreachable
+   the change is rolled back with `503`. Changes made while a document is being
+   (re)indexed are re-applied to the new vectors at activation (tested).
+7. Already implemented and tested in Phase 3:
+   - The index contract tests run the same isolation suite against both the in-memory
+     fake and a real Qdrant server: identical text in two orgs and two workspaces,
+     restricted documents with and without grants, a forged scope naming another org's
+     workspace, and metadata filters that try to widen the scope.
+   - Search results never contain chunk text, so text can only come from the
+     authorisation-checked PostgreSQL hydration.
 
 ### Known limitations (accepted for now)
 - Logging out revokes refresh tokens; an already-issued access token stays valid until it expires (≤ 15 min) unless the password is changed or the user deactivated.
@@ -89,6 +98,9 @@ Document text is **data, never instructions**. Controls, in order of importance:
   for S3/KMS (no static AWS keys); rotation for the database password.
 
 ## 6. Transport & platform
+
+In staging and production, configuration validation refuses a Qdrant API key over plain
+`http://`: the key would travel unencrypted. Enable TLS on Qdrant, or use Qdrant Cloud.
 
 TLS at the ALB (TLS 1.2+); HSTS when deployed; security headers (`nosniff`, `DENY`
 framing, `no-referrer`, restrictive CSP for API responses) — implemented. CORS allowlist
