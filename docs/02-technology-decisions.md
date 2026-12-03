@@ -85,6 +85,13 @@ there is no per-token embedding cost. The `EmbeddingModel` port has separate
 embedding model id is stored per chunk and per Qdrant collection; changing it
 triggers a re-index into a new collection (blue/green), never mixing vector spaces.
 
+*Phase 5 result* ([evaluation report](evaluation-report.md)): **bge-small stays the
+default.** In dense-only retrieval on the dev split, bge-base-en-v1.5 had the same
+Recall@5 and a higher MRR@10 (+0.068) that was not significant (p = 0.17), at about 1.5×
+the search latency; `sentence-transformers/all-MiniLM-L6-v2` was clearly worse
+(Recall@5 −0.271). nomic-embed and bge-m3 were not run. Revisit bge-base on a larger,
+less lexically biased dataset.
+
 ## ADR-005 — Reranking: cross-encoder
 
 *Revised in Phase 4 after measurement* ([benchmarks/reranking.md](benchmarks/reranking.md)).
@@ -98,6 +105,17 @@ Default: **MiniLM-L-6** (via fastembed/ONNX), reranking the fused top **20**
 Even MiniLM does not meet the 800 ms search target on this CPU, so that target needs
 a GPU, fewer candidates or shorter passages; the Phase 7 load tests will decide.
 Whether reranking is worth its latency at all is an explicit experiment.
+
+*Phase 5 result* ([evaluation report](evaluation-report.md)): **reranking stays on, with
+MiniLM-L-6.** The evaluation first showed reranking *lowering* Recall@5 (0.957 → 0.763):
+the cross-encoder was scoring bare chunk text, so identical clauses in different
+contracts looked the same. It now scores `"<title>: <section path>\n<text>"`. After the
+fix, reranking is tied with fusion alone on recall but has the best MRR@10 among the
+CPU-cheap options, and it is the only cheap signal for abstention (top-score AUC 0.852
+on test vs 0.64 for fused scores). bge-reranker-base is not significantly better on
+retrieval and about 6× slower; its better abstention AUC (0.921) makes it the candidate
+for GPU deployment. The sufficiency-gate threshold is not yet calibratable (too few
+unanswerable questions), so `NEXA_MIN_RERANK_SCORE` stays unset.
 
 ## ADR-006 — LLM provider: Anthropic Claude behind an `LLMProvider` port
 

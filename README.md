@@ -6,13 +6,13 @@ asking user is allowed to read, cite exact pages and excerpts, and say so when t
 evidence is insufficient or the documents disagree. The retrieval and answer quality is
 measured with a reproducible evaluation framework.
 
-> **Status: Phase 4 of 9 complete.** Working backend: authentication, tenancy, roles,
+> **Status: Phase 5 of 9 complete.** Working backend: authentication, tenancy, roles,
 > audit logging, the document ingestion pipeline (OCR, chunking, embeddings, Qdrant),
-> hybrid search with reranking, and grounded question answering with validated
-> citations, streaming and conversations. The evaluation framework and the frontend
-> are designed (see `docs/`) but **not implemented yet**. No retrieval or answer-quality
-> numbers exist yet. No evaluation results exist yet. None will be published
-> until the evaluation framework produces them.
+> hybrid search with reranking, grounded question answering with validated citations,
+> document comparison and question generation, and a retrieval evaluation framework.
+> **Retrieval** has been evaluated on a small synthetic dataset
+> ([report](docs/evaluation-report.md)); **answer quality has not** — that needs a live
+> LLM run, which has not been done. The frontend is not implemented yet.
 
 ## What exists today
 
@@ -29,12 +29,15 @@ measured with a reproducible evaluation framework.
 | Document ingestion: upload validation (type sniffing, size limits, ZIP-bomb checks, dedupe), PDF/DOCX/TXT/MD/CSV extraction with Tesseract OCR for scanned pages, cleaning, structure-aware chunking, BGE + BM25 embeddings (fastembed/ONNX), Qdrant indexing, re-indexing, deletion with purge, per-document permissions, status events (SSE) | ✅ `/api/v1/.../documents`, `backend/app/ingestion` |
 | Celery workers (crash-safe, idempotent jobs, retries, reconciler) | ✅ `backend/app/workers` |
 | Measured ingestion throughput | ✅ [benchmark](docs/benchmarks/ingestion.md) |
-| Tests: 280, run against real PostgreSQL, Redis, Qdrant, the real embedding and reranker models and Tesseract. They cover unit, API, property-based (chunking, JSON streaming), migration, concurrency, crash recovery, isolation, citation validation, prompt-injection framing and end-to-end retrieval. The Claude adapter is tested against the real SDK with a mocked transport; no live API call was made. Strict mypy and ruff | ✅ `backend/tests` |
+| Tests: 304, run against real PostgreSQL, Redis, Qdrant, the real embedding and reranker models and Tesseract. They cover unit, API, property-based (chunking, JSON streaming), migration, concurrency, crash recovery, isolation, citation validation, prompt-injection framing and end-to-end retrieval. The Claude adapter is tested against the real SDK with a mocked transport; no live API call was made. Strict mypy and ruff | ✅ `backend/tests` |
 | Docker Compose (PostgreSQL, Redis, Qdrant, migrations, API, worker, beat), multi-target Dockerfile (lean API image, worker image with Tesseract and models built in, both non-root), GitHub Actions CI | ✅ |
 | Retrieval: dense + BM25 hybrid (RRF or weighted), metadata filters, follow-up condensation, multi-query, cross-encoder reranking, compression, sufficiency gate, one rewrite-and-retry, authorization re-checked in PostgreSQL | ✅ `backend/app/retrieval` |
 | Grounded answers with Claude (`claude-opus-5-5`, structured output, streaming, refusal fallback): citations, verbatim evidence, conflicts, "insufficient information", server-side validation | ✅ `POST /api/v1/conversations/{id}/messages` (SSE or JSON) |
 | Search with history, conversations, feedback, document summaries and structured extraction, usage/cost accounting with per-organization budgets | ✅ `/api/v1/search`, `/api/v1/documents/{id}/summarize`, `/extract` |
-| Evaluation, document comparison, question generation, frontend, LLM tracing | ⏳ Phases 5–9 ([roadmap](docs/09-roadmap.md)) |
+| Document comparison (cited, typed differences) and question generation (verbatim-quote checked, review required) | ✅ `/api/v1/documents/compare`, `/documents/{id}/questions` |
+| Evaluation framework: synthetic dataset (35 documents, 128 questions, dev/test split), span-based graded relevance, Recall/Precision/MRR/nDCG, bootstrap CIs, paired permutation tests, experiment runner, generated report. It found and fixed a reranking bug (Recall@5 0.763 → 0.933 on dev) | ✅ `backend/evaluation`, [report](docs/evaluation-report.md) |
+| Answer-quality evaluation (faithfulness, citation correctness) | ⏳ implemented, not run (needs an API key) |
+| Frontend, LLM tracing, hardening, deployment | ⏳ Phases 6–9 ([roadmap](docs/09-roadmap.md)) |
 
 ## Architecture at a glance
 
@@ -67,7 +70,7 @@ filter, and an SQL check runs again when chunk text is loaded. Details are in
 | 05 | [Ingestion pipeline](docs/05-ingestion-pipeline.md) |
 | 06 | [Retrieval & answer generation](docs/06-retrieval-and-generation.md) |
 | 07 | [Security design](docs/07-security.md) |
-| 08 | [Evaluation plan](docs/08-evaluation-plan.md) |
+| 08 | [Evaluation framework](docs/08-evaluation-plan.md) · [evaluation report](docs/evaluation-report.md) |
 | 09 | [Development roadmap](docs/09-roadmap.md) |
 | 10 | [API keys, infrastructure & costs](docs/10-costs-and-infrastructure.md) |
 

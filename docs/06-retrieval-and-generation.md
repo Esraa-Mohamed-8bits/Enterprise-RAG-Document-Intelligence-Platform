@@ -173,3 +173,9 @@ extraction per chunk → graph tables in Postgres (no new datastore) → query-t
 linking and 1–2-hop expansion feeding extra chunks into the same reranker. Ship
 criterion: statistically significant improvement on relationship questions with no
 regression on the rest, and acceptable ingestion cost.
+
+**Phase 5 decision: not built.** Relationship questions are the weakest category
+(Recall@5 0.33 on the test split for the default pipeline), but there are only seven of
+them in dataset v1, so neither the gap nor any improvement can be measured reliably, and
+part of the gap is ranking (BM25 and bge-reranker-base do better on them). The gate is
+re-evaluated on dataset v2 with at least 30 relationship questions.

@@ -96,6 +96,9 @@ async def run_experiment(path: Path, split: str, workdir: Path, out_dir: Path) -
     engine = create_async_engine(to_async_dsn(settings.database_url.get_secret_value()))
     factory = make_session_factory(engine)
     started = datetime.now(UTC)
+    # Provenance is captured before running: code committed while a run is in
+    # progress must not be attributed to it.
+    git_info = _git()
     print(
         f"{experiment['name']}: {len(questions)} questions ({split}), dataset {dataset.name}/{dataset.version} {dataset.content_hash}"
     )
@@ -132,7 +135,7 @@ async def run_experiment(path: Path, split: str, workdir: Path, out_dir: Path) -
             "questions": len(questions),
             "answerable": sum(q.answerable for q in questions),
         },
-        "git": _git(),
+        "git": git_info,
         "environment": _environment(),
         "baseline": baseline_name,
         "runs": runs,
