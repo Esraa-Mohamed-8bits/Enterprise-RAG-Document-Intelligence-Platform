@@ -81,7 +81,7 @@ class RetrievalConfig:                    # app/retrieval/pipeline.py (as implem
 | **Metadata filtering** | Applied *inside* the ANN/sparse search (not post-filtering) to keep recall | Always (AccessScope) + user filters |
 | **Condensation** | Follow-ups ("and for the 2023 version?") are unretrievable without history | Only when the conversation has history |
 | **Multi-query** | Improves recall for vague/compound questions at the cost of 1 LLM call + N searches | Off by default; enabled only if eval shows recall gain worth the latency |
-| **Cross-encoder rerank** | Joint query-passage scoring is far more precise than bi-encoder similarity | Default on; its latency/quality trade-off is an experiment |
+| **Cross-encoder rerank** | Joint query-passage scoring is far more precise than bi-encoder similarity. The cross-encoder scores `"<document title>: <section path>\n<chunk text>"` — the same context the embedder sees. Scoring bare chunk text was a bug found by the Phase 5 evaluation: identical clauses in different contracts became indistinguishable (see `evaluation-report.md`) | Decided by the Phase 5 evaluation |
 | **Sufficiency gate** | If the best rerank score is below a calibrated threshold, answer "insufficient" without calling the LLM — cheaper and prevents forced answers | Threshold calibrated on the dev split's unanswerable questions |
 | **Compression** | Keeps only the sentences of each chunk most relevant to the query (reranker/embedding scores) to fit the token budget | Evaluated for faithfulness impact before enabling |
 
@@ -154,16 +154,14 @@ If the client disconnects mid-stream, the question is stored but the answer is n
 
 ## 3. Advanced features (built on the same pipeline)
 
-| Feature | Approach |
-|---|---|
 | Feature | Approach | Status |
 |---|---|---|
 | Semantic search | Retrieval pipeline without generation; excerpts and provenance | ✅ Phase 4 |
 | Summarisation | Map-reduce over the chunks in order: map groups of ~12 k tokens with **global** `[S#]` numbering, then reduce while keeping the citations. Citations are validated against the real chunks; at most 20 map calls (`truncated` flag) | ✅ Phase 4 |
 | Multi-document QA | Standard pipeline with a per-document diversity cap (4 chunks per document) | ✅ Phase 4 |
 | Structured extraction | The user's JSON Schema is normalised to strict structured-output form: objects closed, all fields required, values nullable (null = not found), at most 50 properties and depth 4. Per-field citations are validated. Covers the first ~30 k tokens of the document (`truncated` flag) | ✅ Phase 4 |
-| Document comparison | Align sections of A and B by embedding similarity of headings/content; the LLM describes differences per aligned pair with citations to both | ⏳ Phase 5 |
-| Question generation | Sample representative chunks, generate questions with answer spans; reused to bootstrap evaluation candidates (human-reviewed before use) | ⏳ Phase 5 |
+| Document comparison | Each chunk of A is paired with its most similar chunk of B (cosine over the stored embeddings); pairs are packed least-similar first into a 24 k-token budget (`truncated` flag), numbered `S1..n` and labelled Document A/B. The LLM returns a summary plus typed differences (`changed`/`only_in_a`/`only_in_b`); citations are validated and differences left without one are dropped | ✅ Phase 5 |
+| Question generation | Chunks sampled evenly across the document; each question must carry a quote that appears verbatim in its source chunk or it is rejected. Output is flagged `review_required` — generated questions are candidates, never gold labels | ✅ Phase 5 |
 | Knowledge organisation | Suggested tags/collections from embedding clusters plus LLM labels; suggestions require user confirmation | ⏳ later |
 
 ## 4. Optional GraphRAG module (gated by evaluation)

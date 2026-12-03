@@ -27,7 +27,7 @@ from app.core.logging import get_logger
 from app.db.models import ChunkRecord, Document, DocumentStatus, IngestionJob, JobStatus
 from app.domain.retrieval import Chunk
 from app.ingestion import injection
-from app.ingestion.chunking import Chunker, TextChunk, embedding_text
+from app.ingestion.chunking import TextChunk, embedding_text, make_chunker
 from app.ingestion.clean import clean_blocks
 from app.ingestion.extractors import extract
 from app.ingestion.types import (
@@ -100,7 +100,7 @@ def pipeline_config(settings: Settings) -> dict[str, Any]:
     """Snapshot stored on each job so any indexed version can be traced to its configuration."""
     return {
         "pipeline_version": PIPELINE_VERSION,
-        "chunker": "structure_aware_recursive",
+        "chunker": settings.chunking_strategy,
         "chunk_size_tokens": settings.chunk_size_tokens,
         "chunk_overlap_tokens": settings.chunk_overlap_tokens,
         "heading_prefix_max_tokens": settings.heading_prefix_max_tokens,
@@ -224,7 +224,8 @@ def _prepare(deps: IngestionDeps, claim: _Claim, data: bytes) -> _Prepared:
     blocks, hidden = clean_blocks(extracted.blocks)
     if not blocks:
         raise IngestionError(NO_TEXT, "No text could be extracted from the document")
-    chunker = Chunker(
+    chunker = make_chunker(
+        settings.chunking_strategy,
         deps.counter,
         max_tokens=settings.chunk_size_tokens,
         overlap_tokens=settings.chunk_overlap_tokens,

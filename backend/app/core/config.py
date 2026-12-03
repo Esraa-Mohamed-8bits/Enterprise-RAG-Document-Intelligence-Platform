@@ -84,6 +84,8 @@ class Settings(BaseSettings):
     max_upload_mb: int = Field(default=50, ge=1, le=1024)
     # 448 + a heading prefix capped at 48 tokens stays within the 512-token input of
     # BERT-style embedders (e.g. bge-small), so nothing is silently truncated.
+    # "structure": section/sentence-aware (default); "fixed": token windows (baseline).
+    chunking_strategy: Literal["structure", "fixed"] = "structure"
     chunk_size_tokens: int = Field(default=448, ge=64, le=4096)
     chunk_overlap_tokens: int = Field(default=64, ge=0)
     heading_prefix_max_tokens: int = Field(default=48, ge=0, le=256)

@@ -76,6 +76,11 @@ def _norm(text: str) -> str:
     return _WS.sub(" ", text).strip().lower()
 
 
+def quote_in(quote: str, source_text: str) -> bool:
+    """True if ``quote`` occurs verbatim in the source (ignoring whitespace/case/quote style)."""
+    return bool(quote.strip()) and _norm(quote) in _norm(source_text)
+
+
 def sanitize_markdown(text: str) -> str:
     text = _IMAGE.sub(r"\1", text)
     text = _LINK.sub(r"\1", text)
@@ -143,7 +148,7 @@ def validate_answer(raw_text: str, sources: Sequence[SourceRef]) -> ValidatedAns
             continue
         sid, quote = str(item.get("source", "")).strip(), str(item.get("quote", "")).strip()
         source = by_id.get(sid)
-        if source is None or not quote or _norm(quote) not in _norm(source.text):
+        if source is None or not quote_in(quote, source.text):
             invalid_quotes += 1
             continue
         evidence.append(Evidence(sid, quote))

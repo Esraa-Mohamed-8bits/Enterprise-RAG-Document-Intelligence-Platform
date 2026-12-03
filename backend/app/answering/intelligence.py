@@ -12,14 +12,15 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from anyio import to_thread
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.answering.validation import clean_citations, sanitize_markdown
+from app.answering.validation import clean_citations, quote_in, sanitize_markdown
 from app.core.errors import InvalidInputError, ServiceUnavailableError
 from app.db.models import ChunkRecord, Document
 from app.llm import prompts
-from app.ports.embeddings import TokenCounter
+from app.ports.embeddings import EmbeddingModel, TokenCounter
 from app.ports.llm import LLMError, LLMMessage, LLMProvider, LLMRequest, LLMResult
 from app.services import usage
 from app.services.authz import Principal
@@ -322,4 +323,230 @@ async def extract(
         "citations": citations,
         "invalid_citations_removed": len(raw_citations) - len(citations),
         "truncated": len(used) < len(sources),
+    }
+
+
+# --- Comparison ------------------------------------------------------------------------------
+
+COMPARE_TOKENS = 24_000
+_SIMILARITY_FLOOR = 0.3
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b, strict=True))  # vectors are L2-normalised
+
+
+async def compare(
+    db: AsyncSession,
+    principal: Principal,
+    document_ids: tuple[uuid.UUID, uuid.UUID],
+    *,
+    aspects: list[str] | None,
+    llm: LLMProvider,
+    embedder: EmbeddingModel,
+    counter: TokenCounter,
+) -> dict[str, Any]:
+    if document_ids[0] == document_ids[1]:
+        raise InvalidInputError("Choose two different documents")
+    doc_a, chunks_a = await _load(db, principal, document_ids[0])
+    doc_b, chunks_b = await _load(db, principal, document_ids[1])
+
+    # Align each chunk of A with its most similar chunk of B so related passages are
+    # presented side by side; the most dissimilar alignments (likely changes) come first.
+    vectors = await to_thread.run_sync(
+        embedder.embed_documents, [s.chunk.text for s in chunks_a + chunks_b]
+    )
+    va, vb = vectors[: len(chunks_a)], vectors[len(chunks_a) :]
+    pairs: list[tuple[float, ChunkSource, ChunkSource | None]] = []
+    matched_b: set[int] = set()
+    for i, a in enumerate(chunks_a):
+        scored = [(_cosine(va[i], vb[j]), j) for j in range(len(chunks_b))]
+        best, j = max(scored, default=(0.0, -1))
+        if j >= 0 and best >= _SIMILARITY_FLOOR:
+            matched_b.add(j)
+            pairs.append((best, a, chunks_b[j]))
+        else:
+            pairs.append((0.0, a, None))
+    pairs.sort(key=lambda p: p[0])
+    unmatched_b = [b for j, b in enumerate(chunks_b) if j not in matched_b]
+
+    selected: list[tuple[str, ChunkSource]] = []
+    used, seen = 0, set()
+    truncated = False
+    for _, a, b in pairs:
+        for label, source in (("A", a), ("B", b)):
+            if source is None or (label, source.ordinal) in seen:
+                continue
+            tokens = source.chunk.token_count or counter.count(source.chunk.text)
+            if used + tokens > COMPARE_TOKENS:
+                truncated = True
+                continue
+            seen.add((label, source.ordinal))
+            selected.append((label, source))
+            used += tokens
+    for b in unmatched_b:
+        tokens = b.chunk.token_count or counter.count(b.chunk.text)
+        if ("B", b.ordinal) not in seen and used + tokens <= COMPARE_TOKENS:
+            selected.append(("B", b))
+            used += tokens
+        elif ("B", b.ordinal) not in seen:
+            truncated = True
+
+    titles = {"A": doc_a.title, "B": doc_b.title}
+    prompt_sources = []
+    locations: dict[str, dict[str, Any]] = {}
+    for ordinal, (label, source) in enumerate(selected, start=1):
+        base = source.prompt_source(f"Document {label}: {titles[label]}")
+        prompt_sources.append(
+            prompts.PromptSource(ordinal, base.title, base.pages, base.section, base.text)
+        )
+        locations[f"S{ordinal}"] = {
+            "document": label.lower(),
+            "document_id": str((doc_a if label == "A" else doc_b).id),
+            **source.citation(),
+            "ordinal": ordinal,
+        }
+    focus = (
+        "\n\nFocus on these aspects: "
+        + "; ".join(prompts.neutralise(a)[:200] for a in aspects[:10])
+        if aspects
+        else ""
+    )
+    result = await _call(
+        llm,
+        LLMRequest(
+            system=prompts.COMPARE_SYSTEM,
+            messages=[LLMMessage("user", prompts.render_sources(prompt_sources) + focus)],
+            purpose="compare",
+            json_schema=prompts.COMPARE_SCHEMA,
+        ),
+    )
+    usage.record(db, principal, kind="compare", result=result, workspace_id=doc_a.workspace_id)
+    await db.commit()
+    try:
+        parsed = json.loads(result.text)
+    except ValueError as exc:
+        raise ServiceUnavailableError(
+            "The model returned an invalid comparison; please retry"
+        ) from exc
+
+    valid = set(locations)
+    differences, removed = [], 0
+    for item in parsed.get("differences") or []:
+        if not isinstance(item, dict):
+            continue
+        text, cited, dropped = clean_citations(
+            sanitize_markdown(str(item.get("description", ""))), valid
+        )
+        removed += dropped
+        if not cited:  # an uncited difference is not grounded in either document
+            removed += 1
+            continue
+        change = (
+            item.get("change")
+            if item.get("change") in ("changed", "only_in_a", "only_in_b")
+            else "changed"
+        )
+        differences.append(
+            {
+                "aspect": str(item.get("aspect", ""))[:200],
+                "change": change,
+                "description": text,
+                "citations": [locations[sid] for sid in cited],
+            }
+        )
+    summary, _, summary_removed = clean_citations(
+        sanitize_markdown(str(parsed.get("summary", ""))), valid
+    )
+    return {
+        "document_a": {"id": str(doc_a.id), "title": doc_a.title, "version": doc_a.current_version},
+        "document_b": {"id": str(doc_b.id), "title": doc_b.title, "version": doc_b.current_version},
+        "summary_markdown": summary,
+        "differences": differences,
+        "unsupported_items_removed": removed + summary_removed,
+        "truncated": truncated,
+    }
+
+
+# --- Question generation -------------------------------------------------------------------------
+
+MAX_QUESTIONS = 20
+QUESTION_SOURCE_TOKENS = 12_000
+
+
+def _evenly_spaced(items: list[ChunkSource], n: int) -> list[ChunkSource]:
+    if len(items) <= n:
+        return items
+    step = len(items) / n
+    return [items[int(i * step)] for i in range(n)]
+
+
+async def generate_questions(
+    db: AsyncSession,
+    principal: Principal,
+    document_id: uuid.UUID,
+    *,
+    count: int,
+    llm: LLMProvider,
+    counter: TokenCounter,
+) -> dict[str, Any]:
+    """Questions answerable from the document, each with a verbatim supporting quote.
+
+    Intended as *candidates* (e.g. for building evaluation data); they must be reviewed
+    by a person before use as gold labels.
+    """
+    count = max(1, min(count, MAX_QUESTIONS))
+    doc, sources = await _load(db, principal, document_id)
+    sampled = _evenly_spaced(sources, max(count, 1) * 2)
+    group = _groups(sampled, counter, QUESTION_SOURCE_TOKENS)[0] if sampled else []
+    result = await _call(
+        llm,
+        LLMRequest(
+            system=prompts.QUESTIONS_SYSTEM,
+            messages=[
+                LLMMessage(
+                    "user",
+                    prompts.render_sources([s.prompt_source(doc.title) for s in group])
+                    + f"\n\nWrite {count} questions.",
+                )
+            ],
+            purpose="questions",
+            json_schema=prompts.QUESTIONS_SCHEMA,
+        ),
+    )
+    usage.record(db, principal, kind="questions", result=result, workspace_id=doc.workspace_id)
+    await db.commit()
+    try:
+        raw = json.loads(result.text).get("questions") or []
+    except (ValueError, AttributeError) as exc:
+        raise ServiceUnavailableError("The model returned invalid questions; please retry") from exc
+
+    by_sid = {f"S{s.ordinal}": s for s in group}
+    accepted, rejected = [], 0
+    for item in raw[: count * 2]:
+        if not isinstance(item, dict):
+            rejected += 1
+            continue
+        source = by_sid.get(str(item.get("source", "")).strip())
+        quote = str(item.get("quote", "")).strip()
+        question = " ".join(str(item.get("question", "")).split())[:500]
+        if source is None or not quote or not question or not quote_in(quote, source.chunk.text):
+            rejected += 1
+            continue
+        accepted.append(
+            {
+                "question": question,
+                "answer": sanitize_markdown(str(item.get("answer", "")))[:1000],
+                "quote": quote,
+                "source": source.citation(),
+            }
+        )
+        if len(accepted) == count:
+            break
+    return {
+        "document_id": str(doc.id),
+        "version": doc.current_version,
+        "questions": accepted,
+        "rejected": rejected,
+        "review_required": True,
     }

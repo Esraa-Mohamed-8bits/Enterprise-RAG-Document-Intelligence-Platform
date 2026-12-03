@@ -172,17 +172,7 @@ class Chunker:
     # -- public ----------------------------------------------------------------------
 
     def chunk(self, blocks: list[Block]) -> ChunkingResult:
-        parts: list[str] = []
-        offsets: list[tuple[int, int]] = []
-        position = 0
-        for block in blocks:
-            if parts:
-                parts.append(BLOCK_SEPARATOR)
-                position += len(BLOCK_SEPARATOR)
-            parts.append(block.text)
-            offsets.append((position, position + len(block.text)))
-            position += len(block.text)
-        text = "".join(parts)
+        text, offsets = join_blocks(blocks)
 
         chunks: list[TextChunk] = []
         section_units: list[_Unit] = []
@@ -214,6 +204,73 @@ class Chunker:
             section_units.extend(self._units(text, b_start, b_end, block.page, block_index))
         flush()
         return ChunkingResult(text=text, chunks=chunks)
+
+
+def join_blocks(blocks: list[Block]) -> tuple[str, list[tuple[int, int]]]:
+    """The document text (blocks separated by a blank line) and each block's span in it."""
+    parts: list[str] = []
+    offsets: list[tuple[int, int]] = []
+    position = 0
+    for block in blocks:
+        if parts:
+            parts.append(BLOCK_SEPARATOR)
+            position += len(BLOCK_SEPARATOR)
+        parts.append(block.text)
+        offsets.append((position, position + len(block.text)))
+        position += len(block.text)
+    return "".join(parts), offsets
+
+
+class FixedTokenChunker(Chunker):
+    """Baseline for the chunking experiments: fixed token windows over the whole
+    document, ignoring sections, paragraphs and sentences (word boundaries only).
+    Chunks carry no section path, so they also get no heading prefix when embedded."""
+
+    def chunk(self, blocks: list[Block]) -> ChunkingResult:
+        text, offsets = join_blocks(blocks)
+        block_pages = [
+            (start, end, b.page, i)
+            for i, (b, (start, end)) in enumerate(zip(blocks, offsets, strict=True))
+        ]
+        units: list[_Unit] = []
+        for start, end, page, index in block_pages:
+            for m in _WORD.finditer(text, start, end):
+                w_start, w_end = m.start(), m.end()
+                if self.counter.count(text[w_start:w_end]) > self.max_tokens:
+                    units += [
+                        _Unit(a, b, self.counter.count(text[a:b]), page, index)
+                        for a, b in self._char_windows(text, w_start, w_end)
+                    ]
+                else:
+                    units.append(_Unit(w_start, w_end, 0, page, index))
+        chunks: list[TextChunk] = []
+        for group in self._pack(text, units):
+            start, end = group[0].start, group[-1].end
+            pages = [u.page for u in group if u.page is not None]
+            chunks.append(
+                TextChunk(
+                    index=len(chunks),
+                    text=text[start:end],
+                    char_start=start,
+                    char_end=end,
+                    token_count=self.counter.count(text[start:end]),
+                    page_start=min(pages) if pages else None,
+                    page_end=max(pages) if pages else None,
+                    section_path=(),
+                    block_indices=tuple(sorted({u.block for u in group})),
+                )
+            )
+        return ChunkingResult(text=text, chunks=chunks)
+
+
+def make_chunker(
+    strategy: str, counter: TokenCounter, *, max_tokens: int, overlap_tokens: int
+) -> Chunker:
+    if strategy == "fixed":
+        return FixedTokenChunker(counter, max_tokens=max_tokens, overlap_tokens=overlap_tokens)
+    if strategy == "structure":
+        return Chunker(counter, max_tokens=max_tokens, overlap_tokens=overlap_tokens)
+    raise ValueError(f"Unknown chunking strategy: {strategy}")
 
 
 def embedding_text(chunk: TextChunk, *, counter: TokenCounter, max_prefix_tokens: int) -> str:

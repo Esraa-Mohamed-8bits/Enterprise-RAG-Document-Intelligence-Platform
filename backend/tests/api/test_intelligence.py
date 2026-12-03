@@ -140,3 +140,155 @@ def test_intelligence_requires_read_access(
         ).status_code
         == 404
     )
+
+
+@pytest.fixture
+def two_versions(api: TestClient, db: DbHelper) -> tuple[str, str, SeedUser, SeedUser]:
+    org = db.org()
+    owner, outsider = db.user(org), db.user(org)
+    ws = db.workspace(org, "Policies")
+    db.member(ws, owner, "editor")
+    old = "# Remote Work Policy 2022\n\nEmployees may work remotely up to 2 days per week.\n\nEquipment is provided on request."
+    new = "# Remote Work Policy 2024\n\nEmployees may work remotely up to 3 days per week.\n\nA home office allowance of 300 EUR is paid yearly."
+    ids = []
+    for name, text in (("remote-2022.md", old), ("remote-2024.md", new)):
+        r = api.post(
+            f"/api/v1/workspaces/{ws}/documents",
+            headers=login(api, owner),
+            files={"file": (name, text.encode())},
+        )
+        ids.append(r.json()["id"])
+    run_jobs(api)
+    return ids[0], ids[1], owner, outsider
+
+
+def test_compare_cites_both_documents(
+    api: TestClient, two_versions: tuple[str, str, SeedUser, SeedUser]
+) -> None:
+    a, b, owner, _ = two_versions
+    llm_of(api).script(
+        "compare",
+        json.dumps(
+            {
+                "summary": "The 2024 policy allows more remote days [S1][S2] and adds an allowance [S9].",
+                "differences": [
+                    {
+                        "aspect": "remote days",
+                        "change": "changed",
+                        "description": "2 days [S1] became 3 days [S2].",
+                    },
+                    {
+                        "aspect": "allowance",
+                        "change": "only_in_b",
+                        "description": "A 300 EUR allowance is new [S2][S5].",
+                    },
+                    {
+                        "aspect": "invented",
+                        "change": "changed",
+                        "description": "Unsupported claim without sources.",
+                    },
+                ],
+            }
+        ),
+    )
+    response = api.post(
+        "/api/v1/documents/compare",
+        headers=login(api, owner),
+        json={"document_ids": [a, b], "aspects": ["remote days"]},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["document_a"]["id"] == a and body["document_b"]["id"] == b
+    assert [d["aspect"] for d in body["differences"]] == [
+        "remote days",
+        "allowance",
+    ]  # uncited item dropped
+    first = body["differences"][0]
+    assert {c["document"] for c in first["citations"]} == {"a", "b"}
+    assert (
+        "[S9]" not in body["summary_markdown"] and body["unsupported_items_removed"] == 3
+    )  # S9, S5, uncited item
+    request = next(r for r in llm_of(api).requests if r.purpose == "compare")
+    content = request.messages[0].content
+    assert (
+        'document="Document A: remote-2022.md"' in content
+        and 'document="Document B: remote-2024.md"' in content
+    )
+    assert "Focus on these aspects: remote days" in content
+
+
+def test_compare_validation_and_access(
+    api: TestClient, two_versions: tuple[str, str, SeedUser, SeedUser]
+) -> None:
+    a, b, owner, outsider = two_versions
+    headers = login(api, owner)
+    assert (
+        api.post(
+            "/api/v1/documents/compare", headers=headers, json={"document_ids": [a, a]}
+        ).status_code
+        == 422
+    )
+    assert (
+        api.post(
+            "/api/v1/documents/compare", headers=headers, json={"document_ids": [a]}
+        ).status_code
+        == 422
+    )
+    assert (
+        api.post(
+            "/api/v1/documents/compare", headers=login(api, outsider), json={"document_ids": [a, b]}
+        ).status_code
+        == 404
+    )
+
+
+def test_generated_questions_need_verbatim_evidence(
+    api: TestClient, doc: tuple[str, SeedUser, SeedUser]
+) -> None:
+    doc_id, owner, outsider = doc
+    chunks = api.get(f"/api/v1/documents/{doc_id}/content", headers=login(api, owner)).json()[
+        "chunks"
+    ]
+    fee = next(
+        f"S{c['chunk_index'] + 1}" for c in chunks if "monthly fee" in c["text"]
+    )  # all chunks are sampled
+    llm_of(api).script(
+        "questions",
+        json.dumps(
+            {
+                "questions": [
+                    {
+                        "question": "What is the monthly fee?",
+                        "answer": "4250 EUR",
+                        "source": fee,
+                        "quote": "The monthly fee is 4250 EUR payable within 30 days.",
+                    },
+                    {
+                        "question": "Who pays?",
+                        "answer": "Acme",
+                        "source": fee,
+                        "quote": "Acme pays everything upfront.",
+                    },
+                    {"question": "Unknown source?", "answer": "x", "source": "S99", "quote": "x"},
+                ]
+            }
+        ),
+    )
+    body = api.post(
+        f"/api/v1/documents/{doc_id}/questions", headers=login(api, owner), json={"count": 5}
+    ).json()
+    assert body["review_required"] is True and body["rejected"] == 2
+    [question] = body["questions"]
+    assert question["question"] == "What is the monthly fee?" and question["source"]["chunk_id"]
+    assert (
+        api.post(
+            f"/api/v1/documents/{doc_id}/questions", headers=login(api, owner), json={"count": 50}
+        ).status_code
+        == 422
+    )
+    assert (
+        api.post(
+            f"/api/v1/documents/{doc_id}/questions", headers=login(api, outsider), json={}
+        ).status_code
+        == 404
+    )

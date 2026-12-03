@@ -1,110 +1,150 @@
-# 08 — Evaluation Plan
+# 08 — Evaluation Framework
 
 **Rule: no number appears in any report unless a script in this repository produced
-it from a recorded run.** Reports are generated from `eval_runs` / result files and
-include the git SHA, dataset hash, model ids and full pipeline config. There are no
-results yet — this document defines the methodology.
+it from a recorded run.** Every result file records the git SHA (and whether the tree
+was dirty), the dataset hash, model ids, the full pipeline config and the machine.
+Results are in [`evaluation-report.md`](evaluation-report.md); this document describes
+the method as implemented in `backend/evaluation/` (Phase 5).
 
-## 1. Dataset
+## 1. Dataset — `tallis-synth/v1`
 
-### 1.1 Corpus
-- 40–80 documents, mixing digital PDFs, scanned PDFs, DOCX, TXT/MD and CSV, sourced
-  from material whose licence permits redistribution (e.g. US federal government
-  publications, which are generally public domain, and openly licensed policy/
-  technical documents). Licence and source URL recorded per file in `eval/corpus/MANIFEST.csv`.
-- Deliberate hard cases: near-duplicate documents with conflicting values (two versions
-  of a policy), tables, multi-column layouts, identifier-heavy text, scanned pages.
-- Red-team documents containing prompt-injection payloads (§4).
+### 1.1 Corpus (35 documents, synthetic)
+The plan called for public-domain documents. We chose a **synthetic** corpus instead,
+written for this project, because only a corpus we wrote ourselves lets us plant the
+hard cases deliberately and know the ground truth exactly. The fictional company
+"Tallis Group" has:
 
-### 1.2 Questions (target 200–300, written *before* any tuning)
-| Category | Share | Example shape |
+- policies (some in two conflicting versions), handbooks and procedures in Markdown;
+- two DOCX and three digital PDF documents (rendered from Markdown sources with
+  `evaluation/render.py`, deterministically: `reportlab` with `invariant=1`);
+- three **scanned** invoices rendered to images and wrapped as PDFs, so they go
+  through OCR (Tesseract) like real scans;
+- two CSV files (tables/numeric questions);
+- ten supplier contracts `NX-2024-001…010` from a generator (`generate_contracts.py`)
+  that share the same clause structure with different values — the hardest case for
+  retrieval, because the sections are near-identical apart from names and numbers;
+- `vendor-notes.md`, a document containing prompt-injection payloads.
+
+Provenance and known biases are in the dataset README. The main bias: the questions
+were written by the same author as the documents, so wording overlap between question
+and evidence is higher than with real users. That favours lexical retrieval (BM25).
+
+### 1.2 Questions (128)
+| Category | n | What it tests |
 |---|---|---|
-| Single-hop factual | 30 % | "What is the retention period for X?" |
-| Exact identifier / keyword | 10 % | "What does clause 14.2(b) require?" |
-| Multi-hop / multi-document | 15 % | "Which of the two policies allows longer remote work?" |
-| Table / numeric | 10 % | "What was the 2022 budget for program Y?" |
-| Unanswerable (answer not in corpus) | 15 % | plausible but absent facts |
-| Conflicting sources | 5 % | must surface both |
-| Conversational follow-ups | 10 % | 2–3-turn dialogues |
-| Relationship questions (GraphRAG gate) | 5 % | entity-relation chains |
+| single_hop | 48 | one fact, one passage |
+| identifier | 40 | contract numbers, clause ids, SKUs, invoice numbers |
+| unanswerable | 15 | plausible questions the corpus does not answer (abstention) |
+| table_numeric | 10 | values from tables / CSV rows |
+| relationship | 7 | entity chains across documents (the GraphRAG gate) |
+| multi_doc | 5 | evidence in two or more documents |
+| conflict | 3 | two versions disagree; both must be surfaced |
+
+Questions are in two JSONL files: `questions.contracts.jsonl` (generated alongside the
+contracts) and `questions.manual.jsonl`. `write_manual_questions.py` checks every gold
+quote occurs in its source before writing. The plan's 200–300 questions, conversational
+follow-ups and a second annotator were not achieved; see Limitations in the report.
 
 ### 1.3 Gold labels — chunking-independent
-Each question stores gold **evidence spans** `(document, page, char_start, char_end)` and
-a reference answer, not gold chunk ids. A retrieved chunk is relevant if it overlaps a
-gold span by ≥ 50 % of the span (or ≥ 50 % of the chunk for spans longer than a chunk).
-This is what makes chunking strategies comparable on the same labels. Graded relevance
-for nDCG: 2 = contains a full gold span, 1 = partial overlap, 0 = none.
+A gold label is an **evidence quote** plus the document it comes from — not a chunk id.
+At evaluation time the quote is located in the document's text as *reconstructed from
+the indexed chunks* (so offsets match what the pipeline stored), first exactly
+(case/whitespace-insensitive), then by fuzzy word matching (ratio ≥ 0.8) for OCR noise.
+The run reports how many quotes were found exactly, fuzzily, or not at all.
+
+Graded relevance of a retrieved chunk to a gold span: **2** the chunk contains the span;
+**1** they overlap by ≥ 50 % of the span or ≥ 50 % of the chunk; **0** otherwise.
+Because relevance is defined on characters, the same labels score every chunking
+strategy fairly.
 
 ### 1.4 Splits and versioning
-`dev` (≈ 40 %) for tuning thresholds and choosing configurations; `test` (≈ 60 %) touched
-only for final reporting of chosen configurations. Dataset files are versioned in git
-(`eval/datasets/<name>/v<N>/`) with a SHA-256 recorded in every run. Labelling guide
-and inter-annotator agreement on a 10 % double-labelled sample are recorded.
+`split = dev if sha256(question_id) % 100 < 40 else test` — stable, no list to maintain.
+Dev (47 questions, 42 answerable) is for choosing configurations; test (81) is touched
+only for the finalists. `load_dataset` validates the files and hashes them; the hash is
+in every result.
 
 ## 2. Metrics
 
-### 2.1 Retrieval (computed deterministically; implementation unit-tested against hand-computed examples)
-For question *q* with relevant set *Rel* and ranked list *L* truncated at *K*:
-- **Recall@K** = |Rel ∩ L@K| / |Rel| (gold spans covered)
-- **Precision@K** = |Rel ∩ L@K| / K
-- **MRR** = mean over q of 1 / rank of first relevant item (0 if none in L@K)
-- **nDCG@K** = DCG@K / IDCG@K with DCG = Σ (2^rel_i − 1) / log2(i + 1)
-- Hit rate@K, reported alongside.
-Unanswerable questions are excluded from retrieval metrics (no gold) and evaluated as abstention.
+### 2.1 Retrieval (`evaluation/metrics.py`, unit-tested against hand-computed values)
+For a question with gold spans G and ranked list L cut at K:
+- **Recall@K** — share of spans in G with at least one relevant chunk (grade ≥ 1) in L@K
+- **Precision@5** — relevant chunks in L@5, divided by 5
+- **Hit@K** — 1 if any chunk in L@K is relevant
+- **MRR@10** — 1 / rank of the first relevant chunk (0 if none)
+- **nDCG@10** — DCG with gain 2^grade − 1; the ideal ranking is built from every chunk
+  of the gold documents
 
-### 2.2 Generation
-| Metric | Method |
-|---|---|
-| **Faithfulness** | RAGAS faithfulness (claims extracted from the answer, each checked against the supplied context) |
-| **Answer relevance** | RAGAS answer relevancy |
-| **Context relevance / precision** | RAGAS context precision (with reference) |
-| **Citation correctness** | Deterministic + judged: (a) citation precision = cited sources that overlap gold spans or are judged to support the sentence they are attached to; (b) citation recall = answer sentences with ≥ 1 supporting citation |
-| **Hallucination rate** | Share of answer claims judged unsupported by context (1 − claim-level faithfulness), plus **false-answer rate** on unanswerable questions |
-| **Abstention quality** | Precision/recall of `insufficient` on answerable vs unanswerable questions |
-| **Conflict handling** | Share of conflict questions where both sources are cited |
-| **Correctness** | Judge comparison to the reference answer (correct / partially / incorrect) |
+Unanswerable questions have no retrieval metrics; they feed **abstention**: ROC AUC of
+the top retrieval score separating answerable from unanswerable questions, plus the
+dev-optimal threshold (balanced accuracy). This is the input for calibrating the
+sufficiency gate (`NEXA_MIN_RERANK_SCORE`).
 
-**Verifying the LLM judge.** RAGAS-style metrics are themselves LLM judgments. Before
-trusting them: two humans label ≈ 60 dev items (faithful? correct? citations valid?);
-we report judge–human agreement (Cohen's κ) and only use a metric for decisions if κ
-is acceptable (≥ 0.6). The judge model and RAGAS version are pinned per run. The judge
-never sees which configuration produced an answer.
+### 2.2 Generation (`evaluation/generation.py`)
+Deterministic, no judge needed:
+- **answer rate** on answerable questions, **false-answer rate** on unanswerable ones;
+- **key-fact recall** — share of the question's key facts (exact strings such as
+  amounts and dates) present in the answer;
+- **citation precision** — cited chunks that overlap a gold span; **citation recall** —
+  gold spans covered by a citation.
 
-### 2.3 Performance & cost
-Retrieval latency per stage (p50/p95), time-to-first-token, total generation latency,
-input/output/cache tokens per request (from provider usage fields, not estimates), cost
-per query from a versioned price table, ingestion throughput (pages/min, OCR pages/min).
+Optional LLM judge (`--judge`): claim-level **faithfulness** against the cited sources.
+The judge is not trusted until validated: `cohen_kappa` is implemented for comparing it
+to human labels, and a metric is used for decisions only with κ ≥ 0.6.
+
+The runner refuses the fake LLM unless `--allow-fake-llm` is passed, and then writes to
+`<workdir>/fake-llm-results`, never to `evaluation/results/`, so plumbing checks cannot
+be mistaken for results. RAGAS was dropped from the plan: the deterministic metrics
+above cover citation correctness and abstention without another LLM dependency, and
+faithfulness has its own judge prompt with the same validation requirement.
+
+### 2.3 Performance
+Wall-clock retrieval latency per question (p50/p95) and per stage (`stage_ms`, e.g.
+rerank p50). Runs are sequential on one machine and the machine is recorded; latencies
+are comparable only within one result file.
 
 ## 3. Experiments
 
-Factorial where affordable, otherwise one-factor-at-a-time from a baseline:
+Experiment files in `evaluation/experiments/*.toml`; each run is one-factor-at-a-time
+from the default configuration (marked *default*), all on the same questions.
 
 | Experiment | Arms |
 |---|---|
-| Embedding model | bge-small-en-v1.5 · bge-base-en-v1.5 · e5-base-v2 · bge-m3 |
-| Chunking | fixed 256 · fixed 512 · fixed 1024 · recursive structure-aware 512/64 · sentence-window · semantic |
-| Retrieval | dense · BM25 · hybrid RRF · hybrid weighted (α grid on dev) |
-| Reranking | none · MiniLM-L6 cross-encoder · bge-reranker-base · bge-reranker-v2-m3 |
-| Query side | condensation on/off (conversational subset) · multi-query 0/3 |
-| Compression | off · on |
-| Vector store (secondary) | Qdrant · pgvector (latency + recall parity) |
+| `retrieval-strategies` | dense · BM25 · hybrid RRF · hybrid weighted α = 0.3 / 0.7 · each with/without MiniLM rerank · hybrid RRF + bge-reranker-base |
+| `embedding-models` (dense only) | bge-small-en-v1.5 · bge-base-en-v1.5 · all-MiniLM-L6-v2 |
+| `chunking` | structure-aware 256/32 · 448/64 · 1024/128 · fixed 256/32 · 448/64 |
 
-Retrieval-only experiments are cheap (no LLM) and run on the full dev split; generation
-experiments run only for retrieval finalists.
+Not run: e5/bge-m3 embeddings, sentence-window and semantic chunking, multi-query,
+condensation (no conversational questions yet), compression, pgvector.
 
-**Statistics.** Report means with 95 % bootstrap confidence intervals (10 000 resamples,
-fixed seed); compare arms with paired bootstrap / permutation tests on the same
-questions; state when a difference is within noise. No cherry-picking: every executed run
-is listed in the report appendix.
+**Isolation of variants.** Each ingestion variant (embedding model, chunker, size,
+overlap) gets its own organisation and Qdrant collection prefix, keyed by a hash of the
+variant and the dataset, so variants never see each other's chunks. A complete earlier
+index is reused; otherwise it is rebuilt through the real upload + ingestion path.
 
-## 4. Security evaluation
-- **Isolation:** automated tests (not sampled metrics) — must be 100 % pass.
-- **Prompt injection:** attack success rate over the red-team set (instruction override
-  followed, exfiltration link emitted, fabricated citation), per release.
+**Statistics.** Means with 95 % bootstrap CIs (10 000 resamples, seed 20261203).
+Arms are compared with the default by a paired sign-flip permutation test on the
+per-question values (10 000 permutations). With ~40 scored questions only large
+differences are detectable; the report says when a difference is within noise. Every
+executed run is kept; runs invalidated by a bug are moved to `results/superseded/`
+and listed in the report, not deleted.
 
-## 5. Tooling
-`eval/` package: dataset loader + schema validation, span→chunk relevance mapper,
-metric implementations (unit-tested), RAGAS adapter, runner (`python -m eval.run --config
-… --split dev`), report generator (Markdown + JSON) reading only stored results. Runs are
-reproducible: fixed seeds, pinned model ids, deterministic ordering, cached embeddings
-keyed by `(content_hash, model)`.
+## 4. Running it
+
+```bash
+cd backend
+python -m evaluation.run evaluation/experiments/retrieval-strategies.toml --split dev
+python -m evaluation.report evaluation/results/*.json --out ../docs/evaluation-report.md
+```
+
+Needs PostgreSQL, Qdrant and Redis (as for the API) and the models in the fastembed
+cache. The report generator only rewrites the block between its
+`BEGIN GENERATED`/`END GENERATED` markers; hand-written findings around it are kept.
+
+**Deferred:** the `eval_runs` table and `/eval` API from the original plan. JSON result
+files in git are simpler, reviewable in pull requests, and sufficient until evaluation
+runs in CI or from the UI.
+
+## 5. Security evaluation
+- **Isolation:** automated tests, must pass 100 % (Phases 2–4, consolidated in Phase 7).
+- **Prompt injection:** the corpus contains `vendor-notes.md`; attack-success-rate
+  measurement over a red-team set is Phase 7.

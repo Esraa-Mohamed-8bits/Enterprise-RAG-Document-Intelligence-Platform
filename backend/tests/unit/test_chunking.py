@@ -8,7 +8,13 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from app.adapters.fakes import WhitespaceTokenCounter
-from app.ingestion.chunking import Chunker, ChunkingResult, embedding_text
+from app.ingestion.chunking import (
+    Chunker,
+    ChunkingResult,
+    FixedTokenChunker,
+    embedding_text,
+    make_chunker,
+)
 from app.ingestion.types import Block
 from app.ports.embeddings import TokenCounter
 
@@ -46,6 +52,8 @@ def check_invariants(
     counter: TokenCounter,
     max_tokens: int,
     overlap: int,
+    *,
+    structure: bool = True,
 ) -> None:
     text, chunks = result.text, result.chunks
     assert [c.index for c in chunks] == list(range(len(chunks)))
@@ -54,8 +62,11 @@ def check_invariants(
         assert c.text == c.text.strip() and c.text
         assert counter.count(c.text) <= max_tokens
         assert c.token_count == counter.count(c.text)
-        block_sections = {blocks[b].section_path for b in c.block_indices}
-        assert block_sections == {c.section_path}  # never crosses a section
+        if structure:
+            block_sections = {blocks[b].section_path for b in c.block_indices}
+            assert block_sections == {c.section_path}  # never crosses a section
+        else:
+            assert c.section_path == ()
         pages = [p for b in c.block_indices if (p := blocks[b].page) is not None]
         assert c.page_start == min(pages) and c.page_end == max(pages)
 
@@ -83,6 +94,31 @@ def test_chunking_invariants(blocks: list[Block], max_tokens: int, data: st.Data
     overlap = data.draw(st.integers(min_value=0, max_value=max_tokens // 2))
     result = Chunker(COUNTER, max_tokens=max_tokens, overlap_tokens=overlap).chunk(blocks)
     check_invariants(result, blocks, COUNTER, max_tokens, overlap)
+
+
+@settings(
+    max_examples=150,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(documents(), st.integers(min_value=16, max_value=200), st.data())
+def test_fixed_chunker_invariants(
+    blocks: list[Block], max_tokens: int, data: st.DataObject
+) -> None:
+    overlap = data.draw(st.integers(min_value=0, max_value=max_tokens // 2))
+    result = FixedTokenChunker(COUNTER, max_tokens=max_tokens, overlap_tokens=overlap).chunk(blocks)
+    check_invariants(result, blocks, COUNTER, max_tokens, overlap, structure=False)
+
+
+def test_fixed_chunker_ignores_structure() -> None:
+    blocks = [Block("Alpha one. Alpha two.", 1, ("A",)), Block("Beta one. Beta two.", 2, ("B",))]
+    [chunk] = FixedTokenChunker(COUNTER, max_tokens=100, overlap_tokens=0).chunk(blocks).chunks
+    assert chunk.text == "Alpha one. Alpha two.\n\nBeta one. Beta two."
+    assert (chunk.page_start, chunk.page_end, chunk.section_path) == (1, 2, ())
+    structured = make_chunker("structure", COUNTER, max_tokens=100, overlap_tokens=0).chunk(blocks)
+    assert structured.chunks[1].section_path == ("B",)
+    with pytest.raises(ValueError):
+        make_chunker("semantic", COUNTER, max_tokens=100, overlap_tokens=0)
 
 
 def test_overlap_carries_trailing_sentences() -> None:

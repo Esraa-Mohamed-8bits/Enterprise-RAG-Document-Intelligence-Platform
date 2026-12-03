@@ -1,0 +1,25 @@
+name = "embedding-models"
+description = "Embedding model comparison with dense-only retrieval (no BM25, no reranking) to isolate the model; structure-aware 448/64 chunks."
+dataset = "evaluation/datasets/tallis-synth/v1"
+baseline = "bge-small-en-v1.5 (default)"
+
+[defaults.ingest]
+chunking = "structure"
+chunk_size = 448
+overlap = 64
+
+[defaults.retrieval]
+strategy = "dense"
+rerank = false
+
+[[runs]]
+name = "bge-small-en-v1.5 (default)"
+ingest = { embedding_model = "BAAI/bge-small-en-v1.5" }
+
+[[runs]]
+name = "bge-base-en-v1.5"
+ingest = { embedding_model = "BAAI/bge-base-en-v1.5" }
+
+[[runs]]
+name = "all-MiniLM-L6-v2"
+ingest = { embedding_model = "sentence-transformers/all-MiniLM-L6-v2" }

@@ -50,6 +50,7 @@ dev = [
     "reportlab>=4",
     "moto[s3]>=5",
     "hypothesis>=6.100",
+    "numpy>=1.26",
     "pytest>=8.2",
     "pytest-asyncio>=0.23",
     "httpx2>=2.0",  # used by starlette.testclient
@@ -58,7 +59,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app*"]  # the evaluation package is development tooling, not shipped
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -80,10 +81,15 @@ ignore = ["S101"]  # assert is fine in tests
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "E501"]  # long literal fixtures read better unwrapped
 "scripts/**" = ["E501", "S311"]
-"app/llm/prompts.py" = ["E501"]  # prompt text reads better unwrapped
+"app/llm/prompts.py" = ["E501"]
+"evaluation/datasets/**" = ["E501"]  # dataset authoring scripts: long literal data
+# Offline evaluation CLI: report/prompt templates, a fixed-argument `git` call, and file
+# I/O inside one-shot asyncio.run() entry points (no event loop is shared).
+"evaluation/**" = ["E501", "S603", "S607", "ASYNC240"]  # prompt text reads better unwrapped
 
 [tool.mypy]
 python_version = "3.12"
+exclude = ["evaluation/datasets/"]
 strict = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true

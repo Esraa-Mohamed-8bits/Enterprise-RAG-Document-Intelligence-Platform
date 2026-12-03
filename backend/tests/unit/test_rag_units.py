@@ -11,7 +11,8 @@ from app.domain.retrieval import Chunk, RetrieverKind, ScoredChunk
 from app.llm.pricing import cost_usd
 from app.ports.llm import LLMUsage
 from app.retrieval.fusion import reciprocal_rank_fusion, weighted_fusion
-from app.retrieval.pipeline import RetrievalConfig
+from app.retrieval.hydrate import HydratedChunk
+from app.retrieval.pipeline import RetrievalConfig, rerank_text
 from tests.conftest import make_settings
 
 IDS = [uuid.UUID(int=i) for i in range(1, 6)]
@@ -140,3 +141,35 @@ def test_strict_schema_rejects_unsupported(schema: dict[str, object]) -> None:
 def test_retrieval_config_from_settings() -> None:
     config = RetrievalConfig.from_settings(make_settings(rerank_top_k=5), strategy="bm25")
     assert config.top_k == 5 and config.strategy == "bm25" and config.rerank_candidates == 20
+
+
+def _hydrated(title: str, section: tuple[str, ...]) -> HydratedChunk:
+    return HydratedChunk(
+        chunk_id=IDS[0],
+        document_id=IDS[1],
+        document_version=1,
+        workspace_id=IDS[2],
+        document_title=title,
+        original_filename=title,
+        mime_type="text/markdown",
+        chunk_index=0,
+        text="The monthly fee is 22,750 EUR.",
+        page_start=None,
+        page_end=None,
+        section_path=section,
+        char_start=0,
+        char_end=30,
+        content_hash=b"x",
+        ocr_confidence=None,
+        injection_flags=(),
+        token_count=8,
+    )
+
+
+def test_rerank_text_carries_document_context() -> None:
+    sectioned = _hydrated("contract-nx-2024-004.md", ("Supply Agreement NX-2024-004", "Fees"))
+    assert (
+        rerank_text(sectioned)
+        == "contract-nx-2024-004.md: Supply Agreement NX-2024-004 > Fees\nThe monthly fee is 22,750 EUR."
+    )
+    assert rerank_text(_hydrated("notes.txt", ())) == "notes.txt\nThe monthly fee is 22,750 EUR."

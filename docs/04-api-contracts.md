@@ -187,15 +187,15 @@ When retrieval finds nothing sufficient, the answer is `insufficient` and **no g
 call is made**. A model refusal yields `status: "error"`; the call is still billed and
 recorded.
 
-### Document intelligence ✅ partially (Phase 4)
+### Document intelligence ✅ (Phases 4–5)
 | Method | Path | Body → Response | Status |
 |---|---|---|---|
 | POST | `/documents/{id}/summarize` | `{style: "brief"\|"detailed"\|"bullets"}` → `{summary_markdown, citations:[{ordinal, chunk_id, chunk_index, page_start, page_end, section_path}], unsupported_citations_removed, truncated, llm_calls}` | ✅ |
 | POST | `/documents/{id}/extract` | `{schema: <JSON Schema object>, instructions?}` → `{data, citations:[{field, ...chunk location}], invalid_citations_removed, truncated}`; `422` for unsupported schemas | ✅ |
-| POST | `/documents/compare` | `{document_ids: [a, b], aspects?}` → aligned differences with citations | ⏳ Phase 5 |
-| POST | `/documents/{id}/questions` | `{count, difficulty?}` → generated questions with source chunks | ⏳ Phase 5 |
+| POST | `/documents/compare` | `{document_ids: [a, b], aspects?: string[≤10]}` → `{document_a, document_b, summary_markdown, differences:[{aspect, change: "changed"\|"only_in_a"\|"only_in_b", description, citations:[{document: "a"\|"b", ...chunk location}]}], unsupported_items_removed, truncated}`; differences without a valid citation are dropped | ✅ |
+| POST | `/documents/{id}/questions` | `{count: 1–20}` → `{questions:[{question, answer, quote, source}], rejected, review_required: true}`; a question is kept only if its quote appears verbatim in the cited chunk | ✅ |
 
-Both implemented endpoints require read access to the document (`404` otherwise), share
+All four endpoints require read access to every document involved (`404` otherwise), share
 the chat rate limit, and check the monthly budget.
 
 ### Analytics ⏳ (Phase 6)

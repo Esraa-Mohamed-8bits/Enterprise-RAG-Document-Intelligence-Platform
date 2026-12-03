@@ -108,6 +108,35 @@ class FakeLLM:
                     )
                 }
             )
+        if request.purpose == "compare":
+            ids = [sid for sid, _ in _SOURCE.findall(last)]
+            return json.dumps(
+                {
+                    "summary": f"The documents differ [{ids[0]}][{ids[-1]}]." if ids else "",
+                    "differences": [
+                        {
+                            "aspect": "content",
+                            "change": "changed",
+                            "description": f"See [{ids[0]}] versus [{ids[-1]}].",
+                        }
+                    ]
+                    if len(ids) > 1
+                    else [],
+                }
+            )
+        if request.purpose == "questions":
+            items = []
+            for sid, text in _SOURCE.findall(last):
+                sentence = _SENTENCE.split(text.strip())[0].strip()
+                items.append(
+                    {
+                        "question": f"What does the document say about: {sentence[:60]}?",
+                        "answer": sentence,
+                        "source": sid,
+                        "quote": sentence,
+                    }
+                )
+            return json.dumps({"questions": items})
         if request.json_schema is not None:
             return json.dumps(_empty_instance(request.json_schema))
         return "OK"

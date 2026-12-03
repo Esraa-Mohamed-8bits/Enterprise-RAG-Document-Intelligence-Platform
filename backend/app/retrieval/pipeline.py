@@ -275,7 +275,7 @@ class RetrievalPipeline:
         if config.rerank and self.reranker is not None and ordered:
             head = ordered[: config.rerank_candidates]
             scores = await to_thread.run_sync(
-                self.reranker.score, queries[0], [c.chunk.text for c in head]
+                self.reranker.score, queries[0], [rerank_text(c.chunk) for c in head]
             )
             for item, score in zip(head, scores, strict=True):
                 item.score = score
@@ -346,6 +346,19 @@ class RetrievalPipeline:
             kept.append(item)
             used += tokens
         return kept
+
+
+def rerank_text(chunk: HydratedChunk) -> str:
+    """What the cross-encoder scores: the chunk *with* its document title and section path.
+
+    The embedder sees the heading path (``embedding_text`` at ingestion), so the
+    reranker must too. Without it, structurally identical sections of different
+    documents (e.g. the "Fees" section of ten contracts) are indistinguishable to the
+    reranker. The evaluation found exactly that (docs/evaluation-report.md).
+    """
+    context = " > ".join(chunk.section_path)
+    header = f"{chunk.document_title}: {context}" if context else chunk.document_title
+    return f"{header}\n{chunk.text}"
 
 
 def _best_ranks(lists: list[list[ScoredChunk]]) -> dict[Any, int]:

@@ -17,7 +17,7 @@ lint:  ## Ruff lint + format check
 	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check .
 
 typecheck:  ## mypy (strict)
-	cd backend && $(BIN)/mypy app tests
+	cd backend && $(BIN)/mypy app tests scripts evaluation
 
 test:  ## All tests; DB/Redis-backed ones skip unless NEXA_TEST_DATABASE_URL / NEXA_TEST_REDIS_URL are set
 	cd backend && $(PY) -m pytest -q

@@ -133,6 +133,18 @@ class SummarizeIn(BaseModel):
     style: Literal["brief", "detailed", "bullets"] = "brief"
 
 
+class CompareIn(BaseModel):
+    document_ids: list[uuid.UUID] = Field(min_length=2, max_length=2)
+    aspects: (
+        list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]]
+        | None
+    ) = Field(default=None, max_length=10)
+
+
+class QuestionsIn(BaseModel):
+    count: int = Field(default=5, ge=1, le=20)
+
+
 class ExtractIn(BaseModel):
     schema_: dict[str, Any] = Field(alias="schema")
     instructions: Annotated[str, StringConstraints(max_length=2000)] | None = None

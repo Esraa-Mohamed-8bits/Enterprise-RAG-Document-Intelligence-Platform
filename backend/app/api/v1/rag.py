@@ -25,12 +25,14 @@ from app.ports.llm import LLMProvider
 from app.retrieval.pipeline import RetrievalConfig, RetrievalPipeline
 from app.schemas.rag import (
     CitationOut,
+    CompareIn,
     ConversationCreate,
     ConversationOut,
     ExtractIn,
     FeedbackIn,
     MessageCreate,
     MessageOut,
+    QuestionsIn,
     SearchHistoryItem,
     SearchHit,
     SearchRequest,
@@ -287,6 +289,35 @@ async def feedback(
 
 
 # --- Document intelligence ------------------------------------------------------------------
+
+
+@router.post("/documents/compare", summary="Compare two documents with citations to both")
+async def compare_documents(
+    body: CompareIn, request: Request, principal: ChatUser, db: DbDep
+) -> dict[str, Any]:
+    await usage.check_budget(db, principal)
+    return await intelligence.compare(
+        db,
+        principal,
+        (body.document_ids[0], body.document_ids[1]),
+        aspects=body.aspects,
+        llm=_llm(request),
+        embedder=_pipeline(request).embedder,
+        counter=_counter(request),
+    )
+
+
+@router.post(
+    "/documents/{document_id}/questions",
+    summary="Generate review candidates: questions with verbatim evidence",
+)
+async def generate_questions(
+    document_id: uuid.UUID, body: QuestionsIn, request: Request, principal: ChatUser, db: DbDep
+) -> dict[str, Any]:
+    await usage.check_budget(db, principal)
+    return await intelligence.generate_questions(
+        db, principal, document_id, count=body.count, llm=_llm(request), counter=_counter(request)
+    )
 
 
 @router.post("/documents/{document_id}/summarize", summary="Summarise a document with citations")

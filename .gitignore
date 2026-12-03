@@ -33,3 +33,4 @@ storage/
 .idea/
 .vscode/
 .DS_Store
+.eval-work/
