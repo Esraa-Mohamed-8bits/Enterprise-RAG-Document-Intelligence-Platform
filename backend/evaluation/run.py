@@ -1,6 +1,6 @@
 """Run an evaluation experiment and store the results as JSON.
 
-    python -m evaluation.run evaluation/experiments/retrieval-matrix.toml --split dev
+    python -m evaluation.run evaluation/experiments/retrieval-strategies.toml --split dev
     python -m evaluation.run --drop-indexes          # remove every eval-* org and collection
 
 Needs the usual NEXA_* settings (PostgreSQL migrated to head, Qdrant) and network

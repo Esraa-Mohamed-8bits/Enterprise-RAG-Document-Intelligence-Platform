@@ -1,0 +1,39 @@
+name = "finalists"
+description = "Held-out test split: the default and the arms that were competitive on dev (chosen from retrieval-strategies-dev). Dense and BM25 alone are kept as reference points."
+dataset = "evaluation/datasets/tallis-synth/v1"
+baseline = "hybrid-rrf+minilm (default)"
+
+[defaults.ingest]
+embedding_model = "BAAI/bge-small-en-v1.5"
+chunking = "structure"
+chunk_size = 448
+overlap = 64
+
+[defaults.retrieval]
+strategy = "hybrid"
+fusion = "rrf"
+rerank = true
+reranker_model = "Xenova/ms-marco-MiniLM-L-6-v2"
+
+[[runs]]
+name = "hybrid-rrf+minilm (default)"
+
+[[runs]]
+name = "dense"
+retrieval = { strategy = "dense", rerank = false }
+
+[[runs]]
+name = "bm25"
+retrieval = { strategy = "bm25", rerank = false }
+
+[[runs]]
+name = "hybrid-rrf"
+retrieval = { rerank = false }
+
+[[runs]]
+name = "hybrid-weighted-0.7"
+retrieval = { fusion = "weighted", dense_weight = 0.7, rerank = false }
+
+[[runs]]
+name = "hybrid-rrf+bge-reranker-base"
+retrieval = { reranker_model = "BAAI/bge-reranker-base" }

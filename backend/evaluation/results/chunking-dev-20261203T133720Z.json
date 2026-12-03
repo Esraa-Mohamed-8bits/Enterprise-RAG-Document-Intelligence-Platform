@@ -1,0 +1,7894 @@
+{
+ "experiment": "chunking",
+ "description": "Chunking strategy and size with the default retrieval (bge-small, hybrid RRF, MiniLM reranking). 1024-token chunks exceed bge-small's 512-token input and are truncated when embedded.",
+ "split": "dev",
+ "started_at": "2026-12-03T13:37:20.750280+00:00",
+ "finished_at": "2026-12-03T13:38:39.283521+00:00",
+ "dataset": {
+  "name": "tallis-synth",
+  "version": "v1",
+  "hash": "a9ad5853d15ff81b",
+  "questions": 47,
+  "answerable": 42
+ },
+ "git": {
+  "sha": "84d96854c9acfd83628d0a724344a094c98cfb17",
+  "dirty": true
+ },
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 4,
+  "python": "3.13.18",
+  "libraries": {
+   "fastembed": "0.9.1",
+   "onnxruntime": "1.32.0",
+   "qdrant-client": "1.20.0",
+   "pypdf": "7.2.0",
+   "pytesseract": "0.3.13"
+  }
+ },
+ "baseline": "structure-448/64 (default)",
+ "runs": [
+  {
+   "spec": {
+    "name": "structure-448/64 (default)",
+    "ingest": {
+     "embedding_model": "BAAI/bge-small-en-v1.5",
+     "chunking": "structure",
+     "chunk_size": 448,
+     "overlap": 64
+    },
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank": true,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "candidates": 50,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4
+   },
+   "retrieval_config": {
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "candidates": 50,
+    "condense_followups": false,
+    "multi_query": 0,
+    "rerank": true,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4,
+    "min_rerank_score": null,
+    "compress": false,
+    "context_token_budget": 6000,
+    "retry_with_rewrite": false
+   },
+   "corpus": {
+    "key": "956824a0dc96",
+    "documents": 35,
+    "chunks": 164
+   },
+   "gold_location": {
+    "exact": 52,
+    "fuzzy": 0,
+    "unlocatable": 0
+   },
+   "per_question": [
+    {
+     "id": "a01",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 8.446338653564453,
+     "latency_ms": 223.8,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 9,
+      "rerank": 180,
+      "total": 223
+     },
+     "ranked_docs": [
+      "annual-report-summary-2023.pdf",
+      "annual-report-summary-2023.pdf",
+      "board-minutes-2024-q3.pdf",
+      "dpa-2023-07.md",
+      "invoice-2024-0788.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "b02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.208480834960938,
+     "latency_ms": 227.0,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 201,
+      "total": 225
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "procurement-policy.md",
+      "information-security-policy.md",
+      "expense-policy.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.581623077392578,
+     "latency_ms": 302.6,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 7,
+      "rerank": 259,
+      "total": 300
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.433455467224121,
+     "latency_ms": 260.4,
+     "stage_ms": {
+      "search": 63,
+      "hydrate": 9,
+      "rerank": 188,
+      "total": 260
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c03-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.360504150390625,
+     "latency_ms": 249.8,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 14,
+      "rerank": 201,
+      "total": 248
+     },
+     "ranked_docs": [
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c04-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.702073097229004,
+     "latency_ms": 246.0,
+     "stage_ms": {
+      "search": 38,
+      "hydrate": 7,
+      "rerank": 199,
+      "total": 244
+     },
+     "ranked_docs": [
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.660715103149414,
+     "latency_ms": 218.2,
+     "stage_ms": {
+      "search": 39,
+      "hydrate": 6,
+      "rerank": 173,
+      "total": 218
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.790797233581543,
+     "latency_ms": 169.1,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 131,
+      "total": 168
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.231406211853027,
+     "latency_ms": 186.6,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 161,
+      "total": 185
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-law",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8194427490234375,
+     "latency_ms": 175.4,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 147,
+      "total": 175
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.381898880004883,
+     "latency_ms": 197.3,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 5,
+      "rerank": 158,
+      "total": 197
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c08-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.66799545288086,
+     "latency_ms": 183.0,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 152,
+      "total": 182
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c09-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.332277297973633,
+     "latency_ms": 260.8,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 225,
+      "total": 259
+     },
+     "ranked_docs": [
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.590234756469727,
+     "latency_ms": 249.5,
+     "stage_ms": {
+      "search": 42,
+      "hydrate": 5,
+      "rerank": 202,
+      "total": 249
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.246980667114258,
+     "latency_ms": 231.0,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 5,
+      "rerank": 200,
+      "total": 230
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "d04",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 5.209171295166016,
+     "latency_ms": 279.7,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 245,
+      "total": 277
+     },
+     "ranked_docs": [
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "privacy-notice.md",
+      "employee-handbook.docx"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.8350439071655273,
+     "latency_ms": 237.4,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 204,
+      "total": 236
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "privacy-notice.md",
+      "incident-response-plan.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -3.958401679992676,
+     "latency_ms": 254.5,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 224,
+      "total": 252
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "code-of-conduct.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "h04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.020556688308716,
+     "latency_ms": 166.9,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 6,
+      "rerank": 138,
+      "total": 166
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "i01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.397829055786133,
+     "latency_ms": 263.5,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 225,
+      "total": 262
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "l01",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.360839366912842,
+     "latency_ms": 282.6,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 249,
+      "total": 280
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "l04",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.564680576324463,
+     "latency_ms": 316.3,
+     "stage_ms": {
+      "search": 69,
+      "hydrate": 7,
+      "rerank": 239,
+      "total": 315
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.0,
+     "hit@3": 0.0,
+     "recall@5": 0.0,
+     "hit@5": 0.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.0,
+     "mrr@10": 0.16666666666666666,
+     "ndcg@10": 0.42278983440665036
+    },
+    {
+     "id": "l05",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.72424840927124,
+     "latency_ms": 175.2,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 5,
+      "rerank": 145,
+      "total": 175
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md",
+      "dpa-2024-02.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 0.2,
+     "hit@1": 1.0,
+     "recall@3": 0.2,
+     "hit@3": 1.0,
+     "recall@5": 0.2,
+     "hit@5": 1.0,
+     "recall@10": 0.2,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.3391602052736162
+    },
+    {
+     "id": "l07",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 6.991230010986328,
+     "latency_ms": 194.7,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 162,
+      "total": 194
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "m02",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.53292989730835,
+     "latency_ms": 498.2,
+     "stage_ms": {
+      "search": 19,
+      "hydrate": 4,
+      "rerank": 473,
+      "total": 496
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "warehouse-sites.csv",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 0.3333333333333333,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "m05",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.263911247253418,
+     "latency_ms": 247.1,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 4,
+      "rerank": 213,
+      "total": 247
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n02",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.080307006835938,
+     "latency_ms": 269.6,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 239,
+      "total": 269
+     },
+     "ranked_docs": [
+      "invoice-2024-0613.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n03",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.380510330200195,
+     "latency_ms": 225.7,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 198,
+      "total": 224
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "p03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.954229354858398,
+     "latency_ms": 214.4,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 187,
+      "total": 213
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.964166641235352,
+     "latency_ms": 208.6,
+     "stage_ms": {
+      "search": 54,
+      "hydrate": 6,
+      "rerank": 147,
+      "total": 207
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-004.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.66336727142334,
+     "latency_ms": 175.6,
+     "stage_ms": {
+      "search": 19,
+      "hydrate": 4,
+      "rerank": 152,
+      "total": 175
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.4076390266418457,
+     "latency_ms": 381.0,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 356,
+      "total": 380
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "incident-response-plan.md",
+      "it-acceptable-use.docx",
+      "routeplanner-spec.pdf",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s06",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.848814010620117,
+     "latency_ms": 236.3,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 210,
+      "total": 236
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "it-acceptable-use.docx",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.125468730926514,
+     "latency_ms": 463.1,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 437,
+      "total": 463
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "code-of-conduct.md",
+      "expense-policy.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.7570462226867676,
+     "latency_ms": 212.5,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 4,
+      "rerank": 184,
+      "total": 211
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.335959434509277,
+     "latency_ms": 390.8,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 357,
+      "total": 389
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "onboarding-guide.md",
+      "procurement-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t07",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.839617133140564,
+     "latency_ms": 193.5,
+     "stage_ms": {
+      "search": 17,
+      "hydrate": 4,
+      "rerank": 172,
+      "total": 193
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "u02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 4.603870391845703,
+     "latency_ms": 228.2,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 196,
+      "total": 227
+     },
+     "ranked_docs": [
+      "it-acceptable-use.docx",
+      "privacy-notice.md",
+      "privacy-notice.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "v02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.631744861602783,
+     "latency_ms": 197.2,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 158,
+      "total": 196
+     },
+     "ranked_docs": [
+      "privacy-notice.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-001.md",
+      "information-security-policy.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "w01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.225522041320801,
+     "latency_ms": 211.0,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 5,
+      "rerank": 181,
+      "total": 209
+     },
+     "ranked_docs": [
+      "vendor-notes.md",
+      "vendor-notes.md",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0613.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x05",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.35689640045166,
+     "latency_ms": 247.5,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 5,
+      "rerank": 216,
+      "total": 246
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x06",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.913387298583984,
+     "latency_ms": 245.2,
+     "stage_ms": {
+      "search": 36,
+      "hydrate": 6,
+      "rerank": 202,
+      "total": 244
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "z01",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 3.04960298538208,
+     "latency_ms": 219.4,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 6,
+      "rerank": 182,
+      "total": 218
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z10",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -6.810981273651123,
+     "latency_ms": 264.0,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 231,
+      "total": 262
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "code-of-conduct.md",
+      "contract-nx-2024-005.md"
+     ]
+    },
+    {
+     "id": "z12",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 7.2228193283081055,
+     "latency_ms": 258.4,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 4,
+      "rerank": 224,
+      "total": 257
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md"
+     ]
+    },
+    {
+     "id": "z13",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 5.3642778396606445,
+     "latency_ms": 207.5,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 178,
+      "total": 206
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2022.md"
+     ]
+    },
+    {
+     "id": "z14",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -9.633069038391113,
+     "latency_ms": 174.2,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 144,
+      "total": 173
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "dpa-2024-02.md",
+      "onboarding-guide.md",
+      "dpa-2024-02.md"
+     ]
+    }
+   ],
+   "summary": {
+    "n_scored": 42,
+    "metrics": {
+     "recall@1": {
+      "mean": 0.9055555555555556,
+      "low": 0.8261904761904763,
+      "high": 0.9722222222222221
+     },
+     "recall@3": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@5": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@10": {
+      "mean": 0.9571428571428572,
+      "low": 0.9023809523809524,
+      "high": 1.0
+     },
+     "hit@1": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@3": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@5": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@10": {
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "precision@5": {
+      "mean": 0.2047619047619047,
+      "low": 0.19047619047619047,
+      "high": 0.22380952380952376
+     },
+     "mrr@10": {
+      "mean": 0.9801587301587301,
+      "low": 0.9404761904761905,
+      "high": 1.0
+     },
+     "ndcg@10": {
+      "mean": 0.9521010577431235,
+      "low": 0.9015148340638015,
+      "high": 0.9907892188753681
+     }
+    },
+    "by_category": {
+     "identifier": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "multi_doc": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "relationship": {
+      "n": 4,
+      "recall@5": 0.3,
+      "mrr@10": 0.7916666666666666,
+      "ndcg@10": 0.4970611063027958
+     },
+     "single_hop": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "table_numeric": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     }
+    },
+    "latency_ms": {
+     "p50": 231.0,
+     "p95": 390.8,
+     "rerank_p50": 199
+    },
+    "abstention": {
+     "auc": 0.819047619047619,
+     "best_threshold": 3.360839366912842,
+     "balanced_accuracy": 0.7523809523809524,
+     "n_answerable": 42,
+     "n_unanswerable": 5
+    }
+   }
+  },
+  {
+   "spec": {
+    "name": "structure-256/32",
+    "ingest": {
+     "embedding_model": "BAAI/bge-small-en-v1.5",
+     "chunking": "structure",
+     "chunk_size": 256,
+     "overlap": 32
+    },
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank": true,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "candidates": 50,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4
+   },
+   "retrieval_config": {
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "candidates": 50,
+    "condense_followups": false,
+    "multi_query": 0,
+    "rerank": true,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4,
+    "min_rerank_score": null,
+    "compress": false,
+    "context_token_budget": 6000,
+    "retry_with_rewrite": false
+   },
+   "corpus": {
+    "key": "aa2740061228",
+    "documents": 35,
+    "chunks": 164
+   },
+   "gold_location": {
+    "exact": 52,
+    "fuzzy": 0,
+    "unlocatable": 0
+   },
+   "per_question": [
+    {
+     "id": "a01",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 8.446338653564453,
+     "latency_ms": 187.0,
+     "stage_ms": {
+      "search": 38,
+      "hydrate": 5,
+      "rerank": 142,
+      "total": 185
+     },
+     "ranked_docs": [
+      "annual-report-summary-2023.pdf",
+      "annual-report-summary-2023.pdf",
+      "board-minutes-2024-q3.pdf",
+      "dpa-2023-07.md",
+      "invoice-2024-0788.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "b02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.208480834960938,
+     "latency_ms": 214.5,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 183,
+      "total": 213
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "procurement-policy.md",
+      "information-security-policy.md",
+      "expense-policy.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.581623077392578,
+     "latency_ms": 206.0,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 169,
+      "total": 201
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.433455467224121,
+     "latency_ms": 201.1,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 4,
+      "rerank": 167,
+      "total": 200
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c03-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.360504150390625,
+     "latency_ms": 202.0,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 6,
+      "rerank": 167,
+      "total": 201
+     },
+     "ranked_docs": [
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c04-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.702073097229004,
+     "latency_ms": 196.0,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 163,
+      "total": 194
+     },
+     "ranked_docs": [
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.660715103149414,
+     "latency_ms": 211.0,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 7,
+      "rerank": 171,
+      "total": 211
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.790797233581543,
+     "latency_ms": 190.9,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 160,
+      "total": 190
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.231406211853027,
+     "latency_ms": 183.9,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 156,
+      "total": 184
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-law",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8194427490234375,
+     "latency_ms": 205.6,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 4,
+      "rerank": 171,
+      "total": 205
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.381898880004883,
+     "latency_ms": 206.9,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 4,
+      "rerank": 173,
+      "total": 206
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c08-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.66799545288086,
+     "latency_ms": 207.4,
+     "stage_ms": {
+      "search": 37,
+      "hydrate": 4,
+      "rerank": 166,
+      "total": 207
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c09-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.332277297973633,
+     "latency_ms": 208.3,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 177,
+      "total": 208
+     },
+     "ranked_docs": [
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.590234756469727,
+     "latency_ms": 214.5,
+     "stage_ms": {
+      "search": 41,
+      "hydrate": 4,
+      "rerank": 169,
+      "total": 214
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.246980667114258,
+     "latency_ms": 203.5,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 174,
+      "total": 202
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "d04",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 5.209171295166016,
+     "latency_ms": 234.4,
+     "stage_ms": {
+      "search": 19,
+      "hydrate": 4,
+      "rerank": 210,
+      "total": 233
+     },
+     "ranked_docs": [
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "privacy-notice.md",
+      "employee-handbook.docx"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.8350439071655273,
+     "latency_ms": 234.9,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 203,
+      "total": 233
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "privacy-notice.md",
+      "incident-response-plan.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -3.958401679992676,
+     "latency_ms": 263.6,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 232,
+      "total": 262
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "code-of-conduct.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "h04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.020556688308716,
+     "latency_ms": 168.8,
+     "stage_ms": {
+      "search": 21,
+      "hydrate": 5,
+      "rerank": 142,
+      "total": 168
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "i01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.397829055786133,
+     "latency_ms": 261.0,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 4,
+      "rerank": 223,
+      "total": 260
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "l01",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.360839366912842,
+     "latency_ms": 232.4,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 200,
+      "total": 231
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "l04",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 2.676856517791748,
+     "latency_ms": 263.7,
+     "stage_ms": {
+      "search": 35,
+      "hydrate": 4,
+      "rerank": 224,
+      "total": 263
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.0,
+     "hit@3": 0.0,
+     "recall@5": 0.0,
+     "hit@5": 0.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.0,
+     "mrr@10": 0.16666666666666666,
+     "ndcg@10": 0.42278983440665036
+    },
+    {
+     "id": "l05",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.72424840927124,
+     "latency_ms": 198.3,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 4,
+      "rerank": 162,
+      "total": 197
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md",
+      "dpa-2024-02.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 0.2,
+     "hit@1": 1.0,
+     "recall@3": 0.2,
+     "hit@3": 1.0,
+     "recall@5": 0.2,
+     "hit@5": 1.0,
+     "recall@10": 0.2,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.3391602052736162
+    },
+    {
+     "id": "l07",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 6.991230010986328,
+     "latency_ms": 225.7,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 194,
+      "total": 225
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "m02",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.53292989730835,
+     "latency_ms": 529.9,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 496,
+      "total": 529
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "warehouse-sites.csv",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 0.3333333333333333,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "m05",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.263911247253418,
+     "latency_ms": 225.2,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 194,
+      "total": 224
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n02",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.080307006835938,
+     "latency_ms": 246.7,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 4,
+      "rerank": 208,
+      "total": 246
+     },
+     "ranked_docs": [
+      "invoice-2024-0613.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n03",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.380510330200195,
+     "latency_ms": 239.4,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 206,
+      "total": 239
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "p03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.954229354858398,
+     "latency_ms": 220.2,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 190,
+      "total": 219
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.964166641235352,
+     "latency_ms": 210.9,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 181,
+      "total": 210
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-003.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.66336727142334,
+     "latency_ms": 225.6,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 195,
+      "total": 225
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.4076390266418457,
+     "latency_ms": 424.0,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 7,
+      "rerank": 389,
+      "total": 422
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "incident-response-plan.md",
+      "it-acceptable-use.docx",
+      "routeplanner-spec.pdf",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s06",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.848814010620117,
+     "latency_ms": 268.4,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 5,
+      "rerank": 235,
+      "total": 267
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "it-acceptable-use.docx",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.125468730926514,
+     "latency_ms": 476.6,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 439,
+      "total": 475
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "code-of-conduct.md",
+      "expense-policy.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.7570462226867676,
+     "latency_ms": 262.4,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 228,
+      "total": 260
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.335959434509277,
+     "latency_ms": 478.5,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 439,
+      "total": 477
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "onboarding-guide.md",
+      "procurement-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t07",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.839617133140564,
+     "latency_ms": 211.8,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 176,
+      "total": 210
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "u02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 4.603870391845703,
+     "latency_ms": 180.8,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 151,
+      "total": 179
+     },
+     "ranked_docs": [
+      "it-acceptable-use.docx",
+      "privacy-notice.md",
+      "privacy-notice.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "v02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.631744861602783,
+     "latency_ms": 196.3,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 166,
+      "total": 195
+     },
+     "ranked_docs": [
+      "privacy-notice.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-001.md",
+      "information-security-policy.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "w01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.225522041320801,
+     "latency_ms": 221.9,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 4,
+      "rerank": 184,
+      "total": 221
+     },
+     "ranked_docs": [
+      "vendor-notes.md",
+      "vendor-notes.md",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0613.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x05",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.35689640045166,
+     "latency_ms": 249.4,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 217,
+      "total": 248
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x06",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.913387298583984,
+     "latency_ms": 226.6,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 190,
+      "total": 226
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "z01",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 3.04960298538208,
+     "latency_ms": 206.8,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 174,
+      "total": 205
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z10",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -6.810981273651123,
+     "latency_ms": 257.5,
+     "stage_ms": {
+      "search": 21,
+      "hydrate": 4,
+      "rerank": 231,
+      "total": 256
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "code-of-conduct.md",
+      "contract-nx-2024-005.md"
+     ]
+    },
+    {
+     "id": "z12",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 7.2228193283081055,
+     "latency_ms": 230.8,
+     "stage_ms": {
+      "search": 36,
+      "hydrate": 5,
+      "rerank": 189,
+      "total": 230
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md"
+     ]
+    },
+    {
+     "id": "z13",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 5.3642778396606445,
+     "latency_ms": 231.1,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 5,
+      "rerank": 199,
+      "total": 231
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2022.md"
+     ]
+    },
+    {
+     "id": "z14",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -9.633069038391113,
+     "latency_ms": 201.7,
+     "stage_ms": {
+      "search": 17,
+      "hydrate": 4,
+      "rerank": 180,
+      "total": 201
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "dpa-2024-02.md",
+      "onboarding-guide.md",
+      "dpa-2024-02.md"
+     ]
+    }
+   ],
+   "summary": {
+    "n_scored": 42,
+    "metrics": {
+     "recall@1": {
+      "mean": 0.9055555555555556,
+      "low": 0.8261904761904763,
+      "high": 0.9722222222222221
+     },
+     "recall@3": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@5": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@10": {
+      "mean": 0.9571428571428572,
+      "low": 0.9023809523809524,
+      "high": 1.0
+     },
+     "hit@1": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@3": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@5": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@10": {
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "precision@5": {
+      "mean": 0.2047619047619047,
+      "low": 0.19047619047619047,
+      "high": 0.22380952380952376
+     },
+     "mrr@10": {
+      "mean": 0.9801587301587301,
+      "low": 0.9404761904761905,
+      "high": 1.0
+     },
+     "ndcg@10": {
+      "mean": 0.9521010577431235,
+      "low": 0.9015148340638015,
+      "high": 0.9907892188753681
+     }
+    },
+    "by_category": {
+     "identifier": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "multi_doc": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "relationship": {
+      "n": 4,
+      "recall@5": 0.3,
+      "mrr@10": 0.7916666666666666,
+      "ndcg@10": 0.4970611063027958
+     },
+     "single_hop": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "table_numeric": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     }
+    },
+    "latency_ms": {
+     "p50": 220.2,
+     "p95": 476.6,
+     "rerank_p50": 184
+    },
+    "abstention": {
+     "auc": 0.8142857142857143,
+     "best_threshold": 7.35689640045166,
+     "balanced_accuracy": 0.75,
+     "n_answerable": 42,
+     "n_unanswerable": 5
+    }
+   }
+  },
+  {
+   "spec": {
+    "name": "structure-1024/128",
+    "ingest": {
+     "embedding_model": "BAAI/bge-small-en-v1.5",
+     "chunking": "structure",
+     "chunk_size": 1024,
+     "overlap": 128
+    },
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank": true,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "candidates": 50,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4
+   },
+   "retrieval_config": {
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "candidates": 50,
+    "condense_followups": false,
+    "multi_query": 0,
+    "rerank": true,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4,
+    "min_rerank_score": null,
+    "compress": false,
+    "context_token_budget": 6000,
+    "retry_with_rewrite": false
+   },
+   "corpus": {
+    "key": "b1b63ac83c11",
+    "documents": 35,
+    "chunks": 164
+   },
+   "gold_location": {
+    "exact": 52,
+    "fuzzy": 0,
+    "unlocatable": 0
+   },
+   "per_question": [
+    {
+     "id": "a01",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 8.446338653564453,
+     "latency_ms": 230.3,
+     "stage_ms": {
+      "search": 42,
+      "hydrate": 6,
+      "rerank": 181,
+      "total": 229
+     },
+     "ranked_docs": [
+      "annual-report-summary-2023.pdf",
+      "annual-report-summary-2023.pdf",
+      "board-minutes-2024-q3.pdf",
+      "dpa-2023-07.md",
+      "invoice-2024-0788.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "b02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.208480834960938,
+     "latency_ms": 230.0,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 196,
+      "total": 229
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "procurement-policy.md",
+      "information-security-policy.md",
+      "expense-policy.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.581623077392578,
+     "latency_ms": 197.5,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 6,
+      "rerank": 160,
+      "total": 197
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.433455467224121,
+     "latency_ms": 169.1,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 142,
+      "total": 168
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c03-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.360504150390625,
+     "latency_ms": 209.6,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 4,
+      "rerank": 176,
+      "total": 209
+     },
+     "ranked_docs": [
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c04-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.702073097229004,
+     "latency_ms": 165.6,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 136,
+      "total": 164
+     },
+     "ranked_docs": [
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.660715103149414,
+     "latency_ms": 190.0,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 8,
+      "rerank": 150,
+      "total": 190
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.790797233581543,
+     "latency_ms": 214.0,
+     "stage_ms": {
+      "search": 40,
+      "hydrate": 5,
+      "rerank": 167,
+      "total": 212
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.231406211853027,
+     "latency_ms": 215.5,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 178,
+      "total": 215
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-law",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8194427490234375,
+     "latency_ms": 210.6,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 5,
+      "rerank": 170,
+      "total": 209
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-008.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.381898880004883,
+     "latency_ms": 209.1,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 6,
+      "rerank": 174,
+      "total": 208
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c08-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.66799545288086,
+     "latency_ms": 214.1,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 4,
+      "rerank": 174,
+      "total": 212
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c09-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.332277297973633,
+     "latency_ms": 202.9,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 170,
+      "total": 202
+     },
+     "ranked_docs": [
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.590234756469727,
+     "latency_ms": 210.9,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 179,
+      "total": 211
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.246980667114258,
+     "latency_ms": 194.9,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 165,
+      "total": 194
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "d04",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 5.209171295166016,
+     "latency_ms": 189.4,
+     "stage_ms": {
+      "search": 17,
+      "hydrate": 4,
+      "rerank": 168,
+      "total": 189
+     },
+     "ranked_docs": [
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "privacy-notice.md",
+      "employee-handbook.docx"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.8350439071655273,
+     "latency_ms": 229.3,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 198,
+      "total": 228
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "privacy-notice.md",
+      "incident-response-plan.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -3.958401679992676,
+     "latency_ms": 214.4,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 181,
+      "total": 213
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "expense-policy.md",
+      "code-of-conduct.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "h04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.020556688308716,
+     "latency_ms": 140.7,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 115,
+      "total": 139
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "i01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.397829055786133,
+     "latency_ms": 217.0,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 185,
+      "total": 216
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "l01",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.360839366912842,
+     "latency_ms": 208.9,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 176,
+      "total": 207
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "l04",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 2.676856517791748,
+     "latency_ms": 235.2,
+     "stage_ms": {
+      "search": 38,
+      "hydrate": 5,
+      "rerank": 192,
+      "total": 235
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.0,
+     "hit@3": 0.0,
+     "recall@5": 0.0,
+     "hit@5": 0.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.0,
+     "mrr@10": 0.16666666666666666,
+     "ndcg@10": 0.42278983440665036
+    },
+    {
+     "id": "l05",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.72424840927124,
+     "latency_ms": 182.1,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 157,
+      "total": 181
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md",
+      "dpa-2024-02.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 0.2,
+     "hit@1": 1.0,
+     "recall@3": 0.2,
+     "hit@3": 1.0,
+     "recall@5": 0.2,
+     "hit@5": 1.0,
+     "recall@10": 0.2,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.3391602052736162
+    },
+    {
+     "id": "l07",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 6.991230010986328,
+     "latency_ms": 233.5,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 195,
+      "total": 232
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 0.5,
+     "hit@5": 1.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.6131471927654584
+    },
+    {
+     "id": "m02",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.53292989730835,
+     "latency_ms": 515.7,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 484,
+      "total": 513
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "warehouse-sites.csv",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 0.3333333333333333,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "m05",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 4.263911247253418,
+     "latency_ms": 257.2,
+     "stage_ms": {
+      "search": 36,
+      "hydrate": 6,
+      "rerank": 214,
+      "total": 256
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n02",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.080307006835938,
+     "latency_ms": 248.1,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 4,
+      "rerank": 211,
+      "total": 246
+     },
+     "ranked_docs": [
+      "invoice-2024-0613.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n03",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.380510330200195,
+     "latency_ms": 247.1,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 6,
+      "rerank": 207,
+      "total": 246
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "p03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.954229354858398,
+     "latency_ms": 290.3,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 5,
+      "rerank": 257,
+      "total": 289
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "procurement-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-010.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.964166641235352,
+     "latency_ms": 277.8,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 5,
+      "rerank": 239,
+      "total": 277
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-004.md",
+      "travel-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.66336727142334,
+     "latency_ms": 255.7,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 225,
+      "total": 255
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.4076390266418457,
+     "latency_ms": 463.4,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 430,
+      "total": 460
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "incident-response-plan.md",
+      "it-acceptable-use.docx",
+      "routeplanner-spec.pdf",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s06",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.848814010620117,
+     "latency_ms": 253.6,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 4,
+      "rerank": 219,
+      "total": 252
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "it-acceptable-use.docx",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 7.125468730926514,
+     "latency_ms": 487.1,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 6,
+      "rerank": 452,
+      "total": 487
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "code-of-conduct.md",
+      "expense-policy.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.7570462226867676,
+     "latency_ms": 244.5,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 217,
+      "total": 243
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.335959434509277,
+     "latency_ms": 490.1,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 6,
+      "rerank": 456,
+      "total": 489
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "onboarding-guide.md",
+      "procurement-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t07",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.839617133140564,
+     "latency_ms": 209.9,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 176,
+      "total": 209
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "u02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 4.603870391845703,
+     "latency_ms": 210.3,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 5,
+      "rerank": 181,
+      "total": 209
+     },
+     "ranked_docs": [
+      "it-acceptable-use.docx",
+      "privacy-notice.md",
+      "privacy-notice.md",
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "v02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.631744861602783,
+     "latency_ms": 191.7,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 161,
+      "total": 191
+     },
+     "ranked_docs": [
+      "privacy-notice.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-001.md",
+      "information-security-policy.md",
+      "data-retention-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "w01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.225522041320801,
+     "latency_ms": 214.6,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 182,
+      "total": 213
+     },
+     "ranked_docs": [
+      "vendor-notes.md",
+      "vendor-notes.md",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0613.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x05",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.35689640045166,
+     "latency_ms": 259.6,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 233,
+      "total": 259
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "incident-response-plan.md",
+      "information-security-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x06",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.913387298583984,
+     "latency_ms": 257.1,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 224,
+      "total": 256
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "dpa-2024-02.md",
+      "dpa-2024-02.md",
+      "dpa-2023-07.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "z01",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 3.04960298538208,
+     "latency_ms": 219.0,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 6,
+      "rerank": 187,
+      "total": 217
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "travel-policy.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z10",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -6.810981273651123,
+     "latency_ms": 221.8,
+     "stage_ms": {
+      "search": 21,
+      "hydrate": 4,
+      "rerank": 195,
+      "total": 220
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "code-of-conduct.md",
+      "contract-nx-2024-005.md"
+     ]
+    },
+    {
+     "id": "z12",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 7.2228193283081055,
+     "latency_ms": 233.5,
+     "stage_ms": {
+      "search": 35,
+      "hydrate": 6,
+      "rerank": 192,
+      "total": 233
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md"
+     ]
+    },
+    {
+     "id": "z13",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 5.3642778396606445,
+     "latency_ms": 208.2,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 179,
+      "total": 207
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2022.md"
+     ]
+    },
+    {
+     "id": "z14",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -9.633069038391113,
+     "latency_ms": 198.9,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 173,
+      "total": 199
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "dpa-2024-02.md",
+      "onboarding-guide.md",
+      "dpa-2024-02.md"
+     ]
+    }
+   ],
+   "summary": {
+    "n_scored": 42,
+    "metrics": {
+     "recall@1": {
+      "mean": 0.9055555555555556,
+      "low": 0.8261904761904763,
+      "high": 0.9722222222222221
+     },
+     "recall@3": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@5": {
+      "mean": 0.9333333333333333,
+      "low": 0.8595238095238096,
+      "high": 0.9880952380952381
+     },
+     "recall@10": {
+      "mean": 0.9571428571428572,
+      "low": 0.9023809523809524,
+      "high": 1.0
+     },
+     "hit@1": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@3": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@5": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@10": {
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "precision@5": {
+      "mean": 0.2047619047619047,
+      "low": 0.19047619047619047,
+      "high": 0.22380952380952376
+     },
+     "mrr@10": {
+      "mean": 0.9801587301587301,
+      "low": 0.9404761904761905,
+      "high": 1.0
+     },
+     "ndcg@10": {
+      "mean": 0.9521010577431235,
+      "low": 0.9015148340638015,
+      "high": 0.9907892188753681
+     }
+    },
+    "by_category": {
+     "identifier": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "multi_doc": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "relationship": {
+      "n": 4,
+      "recall@5": 0.3,
+      "mrr@10": 0.7916666666666666,
+      "ndcg@10": 0.4970611063027958
+     },
+     "single_hop": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "table_numeric": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     }
+    },
+    "latency_ms": {
+     "p50": 215.5,
+     "p95": 487.1,
+     "rerank_p50": 181
+    },
+    "abstention": {
+     "auc": 0.8142857142857143,
+     "best_threshold": 7.35689640045166,
+     "balanced_accuracy": 0.75,
+     "n_answerable": 42,
+     "n_unanswerable": 5
+    }
+   }
+  },
+  {
+   "spec": {
+    "name": "fixed-256/32",
+    "ingest": {
+     "embedding_model": "BAAI/bge-small-en-v1.5",
+     "chunking": "fixed",
+     "chunk_size": 256,
+     "overlap": 32
+    },
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank": true,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "candidates": 50,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4
+   },
+   "retrieval_config": {
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "candidates": 50,
+    "condense_followups": false,
+    "multi_query": 0,
+    "rerank": true,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4,
+    "min_rerank_score": null,
+    "compress": false,
+    "context_token_budget": 6000,
+    "retry_with_rewrite": false
+   },
+   "corpus": {
+    "key": "03990cce25af",
+    "documents": 35,
+    "chunks": 35
+   },
+   "gold_location": {
+    "exact": 52,
+    "fuzzy": 0,
+    "unlocatable": 0
+   },
+   "per_question": [
+    {
+     "id": "a01",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 8.45009708404541,
+     "latency_ms": 417.1,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 384,
+      "total": 415
+     },
+     "ranked_docs": [
+      "annual-report-summary-2023.pdf",
+      "board-minutes-2024-q3.pdf",
+      "dpa-2023-07.md",
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0613.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "b02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 4.292671203613281,
+     "latency_ms": 399.2,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 363,
+      "total": 396
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "procurement-policy.md",
+      "information-security-policy.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.0358991622924805,
+     "latency_ms": 435.8,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 393,
+      "total": 431
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.060709953308105,
+     "latency_ms": 387.3,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 4,
+      "rerank": 345,
+      "total": 381
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c03-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8138813972473145,
+     "latency_ms": 401.2,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 367,
+      "total": 398
+     },
+     "ranked_docs": [
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c04-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.03482437133789,
+     "latency_ms": 436.8,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 400,
+      "total": 433
+     },
+     "ranked_docs": [
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.904571533203125,
+     "latency_ms": 425.7,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 4,
+      "rerank": 387,
+      "total": 421
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.112607955932617,
+     "latency_ms": 408.7,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 374,
+      "total": 405
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.866662979125977,
+     "latency_ms": 400.9,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 362,
+      "total": 398
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-law",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 4.437005043029785,
+     "latency_ms": 484.7,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 443,
+      "total": 479
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.577075004577637,
+     "latency_ms": 508.1,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 468,
+      "total": 505
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c08-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.878293037414551,
+     "latency_ms": 443.8,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 409,
+      "total": 439
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c09-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8665056228637695,
+     "latency_ms": 499.6,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 463,
+      "total": 497
+     },
+     "ranked_docs": [
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.560223579406738,
+     "latency_ms": 455.3,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 3,
+      "rerank": 422,
+      "total": 451
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-004.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.64493465423584,
+     "latency_ms": 472.6,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 429,
+      "total": 467
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "d04",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 5.444825649261475,
+     "latency_ms": 463.6,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 434,
+      "total": 460
+     },
+     "ranked_docs": [
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "privacy-notice.md",
+      "remote-work-policy-2024.md",
+      "expense-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.8445887565612793,
+     "latency_ms": 488.4,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 4,
+      "rerank": 458,
+      "total": 485
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "privacy-notice.md",
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -5.393482208251953,
+     "latency_ms": 427.0,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 10,
+      "rerank": 387,
+      "total": 422
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "code-of-conduct.md",
+      "incident-response-plan.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "h04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.438717246055603,
+     "latency_ms": 376.6,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 3,
+      "rerank": 343,
+      "total": 373
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "expense-policy.md",
+      "contract-nx-2024-008.md",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "i01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.24867057800293,
+     "latency_ms": 366.7,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 5,
+      "rerank": 335,
+      "total": 362
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md",
+      "expense-policy.md",
+      "remote-work-policy-2024.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "l01",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 6.246528625488281,
+     "latency_ms": 370.5,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 331,
+      "total": 367
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-008.md",
+      "data-retention-policy.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.9197207891481876
+    },
+    {
+     "id": "l04",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.9979116916656494,
+     "latency_ms": 452.6,
+     "stage_ms": {
+      "search": 42,
+      "hydrate": 4,
+      "rerank": 401,
+      "total": 447
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.0,
+     "hit@3": 0.0,
+     "recall@5": 0.0,
+     "hit@5": 0.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.0,
+     "mrr@10": 0.1111111111111111,
+     "ndcg@10": 0.1845756967795682
+    },
+    {
+     "id": "l05",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.1497955322265625,
+     "latency_ms": 453.2,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 411,
+      "total": 448
+     },
+     "ranked_docs": [
+      "dpa-2023-07.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.4,
+     "hit@3": 1.0,
+     "recall@5": 0.8,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.8,
+     "mrr@10": 0.5,
+     "ndcg@10": 0.7816510974258781
+    },
+    {
+     "id": "l07",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.051269054412842,
+     "latency_ms": 411.6,
+     "stage_ms": {
+      "search": 34,
+      "hydrate": 4,
+      "rerank": 370,
+      "total": 408
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "board-minutes-2024-q3.pdf"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.8503449055347546
+    },
+    {
+     "id": "m02",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 5.171600341796875,
+     "latency_ms": 430.3,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 4,
+      "rerank": 392,
+      "total": 427
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "warehouse-sites.csv",
+      "annual-report-summary-2023.pdf",
+      "contract-nx-2024-004.md",
+      "dpa-2024-02.md"
+     ],
+     "recall@1": 0.3333333333333333,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "m05",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 6.117772102355957,
+     "latency_ms": 414.9,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 383,
+      "total": 412
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "travel-policy.md",
+      "board-minutes-2024-q3.pdf",
+      "expense-policy.md",
+      "code-of-conduct.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n02",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.080307006835938,
+     "latency_ms": 425.1,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 5,
+      "rerank": 388,
+      "total": 420
+     },
+     "ranked_docs": [
+      "invoice-2024-0613.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n03",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.380510330200195,
+     "latency_ms": 543.2,
+     "stage_ms": {
+      "search": 36,
+      "hydrate": 6,
+      "rerank": 495,
+      "total": 537
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "p03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 9.089984893798828,
+     "latency_ms": 503.5,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 460,
+      "total": 498
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "board-minutes-2024-q3.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.25224494934082,
+     "latency_ms": 550.8,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 6,
+      "rerank": 509,
+      "total": 544
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "expense-policy-update-2024.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.8639326095581055,
+     "latency_ms": 539.9,
+     "stage_ms": {
+      "search": 37,
+      "hydrate": 9,
+      "rerank": 490,
+      "total": 536
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "procurement-policy.md",
+      "expense-policy-update-2024.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.0019877199083566666,
+     "latency_ms": 533.4,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 6,
+      "rerank": 491,
+      "total": 528
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "remote-work-policy-2022.md",
+      "contract-nx-2024-006.md",
+      "routeplanner-spec.pdf",
+      "code-of-conduct.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s06",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.275583744049072,
+     "latency_ms": 508.1,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 7,
+      "rerank": 470,
+      "total": 502
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 0.26910799741744995,
+     "latency_ms": 538.9,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 5,
+      "rerank": 496,
+      "total": 532
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "code-of-conduct.md",
+      "expense-policy.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.3350396156311035,
+     "latency_ms": 550.9,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 6,
+      "rerank": 507,
+      "total": 545
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "incident-response-plan.md",
+      "board-minutes-2024-q3.pdf",
+      "code-of-conduct.md",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.2410783767700195,
+     "latency_ms": 537.1,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 498,
+      "total": 531
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "procurement-policy.md",
+      "expense-policy.md",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t07",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -6.477693557739258,
+     "latency_ms": 453.4,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 6,
+      "rerank": 417,
+      "total": 450
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "contract-nx-2024-002.md",
+      "board-minutes-2024-q3.pdf",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "u02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 0.8493275046348572,
+     "latency_ms": 451.0,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 5,
+      "rerank": 416,
+      "total": 448
+     },
+     "ranked_docs": [
+      "it-acceptable-use.docx",
+      "privacy-notice.md",
+      "information-security-policy.md",
+      "contract-nx-2024-003.md",
+      "dpa-2024-02.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "v02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.592126846313477,
+     "latency_ms": 581.5,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 167,
+      "rerank": 384,
+      "total": 578
+     },
+     "ranked_docs": [
+      "privacy-notice.md",
+      "information-security-policy.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "w01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.7656049728393555,
+     "latency_ms": 435.0,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 403,
+      "total": 432
+     },
+     "ranked_docs": [
+      "vendor-notes.md",
+      "invoice-2024-0457.pdf",
+      "contract-nx-2024-001.md",
+      "onboarding-guide.md",
+      "contract-nx-2024-004.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x05",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.4790849685668945,
+     "latency_ms": 483.8,
+     "stage_ms": {
+      "search": 20,
+      "hydrate": 4,
+      "rerank": 456,
+      "total": 480
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "routeplanner-spec.pdf",
+      "information-security-policy.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x06",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 5.799141883850098,
+     "latency_ms": 494.8,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 5,
+      "rerank": 457,
+      "total": 492
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "z01",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -1.582518458366394,
+     "latency_ms": 437.1,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 401,
+      "total": 432
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z10",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -6.903680324554443,
+     "latency_ms": 408.0,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 371,
+      "total": 405
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "code-of-conduct.md",
+      "remote-work-policy-2024.md"
+     ]
+    },
+    {
+     "id": "z12",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 7.2228193283081055,
+     "latency_ms": 453.2,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 420,
+      "total": 450
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z13",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 3.0841894149780273,
+     "latency_ms": 498.0,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 464,
+      "total": 495
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2022.md",
+      "onboarding-guide.md",
+      "privacy-notice.md"
+     ]
+    },
+    {
+     "id": "z14",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -10.443955421447754,
+     "latency_ms": 527.8,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 495,
+      "total": 525
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "incident-response-plan.md",
+      "onboarding-guide.md",
+      "vendor-notes.md",
+      "routeplanner-spec.pdf"
+     ]
+    }
+   ],
+   "summary": {
+    "n_scored": 42,
+    "metrics": {
+     "recall@1": {
+      "mean": 0.9126984126984128,
+      "low": 0.8293650793650793,
+      "high": 0.9761904761904762
+     },
+     "recall@3": {
+      "mean": 0.95,
+      "low": 0.8857142857142858,
+      "high": 1.0
+     },
+     "recall@5": {
+      "mean": 0.9714285714285713,
+      "low": 0.9190476190476191,
+      "high": 1.0
+     },
+     "recall@10": {
+      "mean": 0.9880952380952381,
+      "low": 0.9642857142857143,
+      "high": 1.0
+     },
+     "hit@1": {
+      "mean": 0.9523809523809523,
+      "low": 0.8809523809523809,
+      "high": 1.0
+     },
+     "hit@3": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@5": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@10": {
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "precision@5": {
+      "mean": 0.22380952380952376,
+      "low": 0.1952380952380952,
+      "high": 0.26190476190476186
+     },
+     "mrr@10": {
+      "mean": 0.966931216931217,
+      "low": 0.9126984126984126,
+      "high": 1.0
+     },
+     "ndcg@10": {
+      "mean": 0.969911725925914,
+      "low": 0.9239718040243236,
+      "high": 0.9980885902178139
+     }
+    },
+    "by_category": {
+     "identifier": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "multi_doc": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "relationship": {
+      "n": 4,
+      "recall@5": 0.7,
+      "mrr@10": 0.6527777777777778,
+      "ndcg@10": 0.6840731222220972
+     },
+     "single_hop": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "table_numeric": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     }
+    },
+    "latency_ms": {
+     "p50": 453.2,
+     "p95": 550.8,
+     "rerank_p50": 411
+    },
+    "abstention": {
+     "auc": 0.8095238095238095,
+     "best_threshold": 3.3350396156311035,
+     "balanced_accuracy": 0.8166666666666667,
+     "n_answerable": 42,
+     "n_unanswerable": 5
+    }
+   }
+  },
+  {
+   "spec": {
+    "name": "fixed-448/64",
+    "ingest": {
+     "embedding_model": "BAAI/bge-small-en-v1.5",
+     "chunking": "fixed",
+     "chunk_size": 448,
+     "overlap": 64
+    },
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank": true,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "candidates": 50,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4
+   },
+   "retrieval_config": {
+    "strategy": "hybrid",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "candidates": 50,
+    "condense_followups": false,
+    "multi_query": 0,
+    "rerank": true,
+    "rerank_candidates": 20,
+    "top_k": 10,
+    "max_chunks_per_document": 4,
+    "min_rerank_score": null,
+    "compress": false,
+    "context_token_budget": 6000,
+    "retry_with_rewrite": false
+   },
+   "corpus": {
+    "key": "b64e4899103d",
+    "documents": 35,
+    "chunks": 35
+   },
+   "gold_location": {
+    "exact": 52,
+    "fuzzy": 0,
+    "unlocatable": 0
+   },
+   "per_question": [
+    {
+     "id": "a01",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 8.45009708404541,
+     "latency_ms": 396.6,
+     "stage_ms": {
+      "search": 43,
+      "hydrate": 5,
+      "rerank": 346,
+      "total": 394
+     },
+     "ranked_docs": [
+      "annual-report-summary-2023.pdf",
+      "board-minutes-2024-q3.pdf",
+      "dpa-2023-07.md",
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0613.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "b02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 4.292671203613281,
+     "latency_ms": 459.9,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 428,
+      "total": 456
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "procurement-policy.md",
+      "information-security-policy.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.0358991622924805,
+     "latency_ms": 454.7,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 4,
+      "rerank": 425,
+      "total": 452
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c02-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 9.060709953308105,
+     "latency_ms": 453.1,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 419,
+      "total": 450
+     },
+     "ranked_docs": [
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-009.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c03-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8138813972473145,
+     "latency_ms": 429.1,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 3,
+      "rerank": 394,
+      "total": 426
+     },
+     "ranked_docs": [
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c04-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.03482437133789,
+     "latency_ms": 417.0,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 3,
+      "rerank": 387,
+      "total": 413
+     },
+     "ranked_docs": [
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.904571533203125,
+     "latency_ms": 428.1,
+     "stage_ms": {
+      "search": 22,
+      "hydrate": 4,
+      "rerank": 398,
+      "total": 424
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-fee",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.112607955932617,
+     "latency_ms": 430.9,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 6,
+      "rerank": 391,
+      "total": 426
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-005.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c06-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.866662979125977,
+     "latency_ms": 439.9,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 406,
+      "total": 437
+     },
+     "ranked_docs": [
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-law",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 4.437005043029785,
+     "latency_ms": 468.5,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 436,
+      "total": 464
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c07-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.577075004577637,
+     "latency_ms": 452.5,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 4,
+      "rerank": 417,
+      "total": 447
+     },
+     "ranked_docs": [
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c08-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.878293037414551,
+     "latency_ms": 468.4,
+     "stage_ms": {
+      "search": 35,
+      "hydrate": 5,
+      "rerank": 423,
+      "total": 463
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c09-sla",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.8665056228637695,
+     "latency_ms": 435.8,
+     "stage_ms": {
+      "search": 39,
+      "hydrate": 5,
+      "rerank": 386,
+      "total": 430
+     },
+     "ranked_docs": [
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-005.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-cap",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 6.560223579406738,
+     "latency_ms": 401.8,
+     "stage_ms": {
+      "search": 36,
+      "hydrate": 5,
+      "rerank": 357,
+      "total": 398
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-004.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "c10-term",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.64493465423584,
+     "latency_ms": 419.9,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 3,
+      "rerank": 382,
+      "total": 414
+     },
+     "ranked_docs": [
+      "contract-nx-2024-010.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "d04",
+     "category": "table_numeric",
+     "answerable": true,
+     "top_score": 5.444825649261475,
+     "latency_ms": 489.4,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 6,
+      "rerank": 454,
+      "total": 486
+     },
+     "ranked_docs": [
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "privacy-notice.md",
+      "remote-work-policy-2024.md",
+      "expense-policy.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 2.8445887565612793,
+     "latency_ms": 506.3,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 4,
+      "rerank": 468,
+      "total": 503
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "privacy-notice.md",
+      "data-retention-policy.md",
+      "employee-handbook.docx",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "e03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -5.393482208251953,
+     "latency_ms": 442.6,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 405,
+      "total": 437
+     },
+     "ranked_docs": [
+      "expense-policy.md",
+      "code-of-conduct.md",
+      "incident-response-plan.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "h04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.438717246055603,
+     "latency_ms": 365.5,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 334,
+      "total": 362
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "expense-policy.md",
+      "contract-nx-2024-008.md",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "i01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 8.24867057800293,
+     "latency_ms": 394.6,
+     "stage_ms": {
+      "search": 21,
+      "hydrate": 4,
+      "rerank": 366,
+      "total": 391
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md",
+      "expense-policy.md",
+      "remote-work-policy-2024.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "l01",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 6.246528625488281,
+     "latency_ms": 477.0,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 4,
+      "rerank": 445,
+      "total": 473
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-008.md",
+      "data-retention-policy.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.9197207891481876
+    },
+    {
+     "id": "l04",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 3.9979116916656494,
+     "latency_ms": 569.0,
+     "stage_ms": {
+      "search": 40,
+      "hydrate": 5,
+      "rerank": 520,
+      "total": 565
+     },
+     "ranked_docs": [
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.0,
+     "hit@3": 0.0,
+     "recall@5": 0.0,
+     "hit@5": 0.0,
+     "recall@10": 0.5,
+     "hit@10": 1.0,
+     "precision@5": 0.0,
+     "mrr@10": 0.1111111111111111,
+     "ndcg@10": 0.1845756967795682
+    },
+    {
+     "id": "l05",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.1497955322265625,
+     "latency_ms": 519.8,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 4,
+      "rerank": 487,
+      "total": 516
+     },
+     "ranked_docs": [
+      "dpa-2023-07.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 0.0,
+     "hit@1": 0.0,
+     "recall@3": 0.4,
+     "hit@3": 1.0,
+     "recall@5": 0.8,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.8,
+     "mrr@10": 0.5,
+     "ndcg@10": 0.7816510974258781
+    },
+    {
+     "id": "l07",
+     "category": "relationship",
+     "answerable": true,
+     "top_score": 7.051269054412842,
+     "latency_ms": 371.8,
+     "stage_ms": {
+      "search": 30,
+      "hydrate": 4,
+      "rerank": 335,
+      "total": 369
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "board-minutes-2024-q3.pdf"
+     ],
+     "recall@1": 0.5,
+     "hit@1": 1.0,
+     "recall@3": 0.5,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 0.8503449055347546
+    },
+    {
+     "id": "m02",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 5.171600341796875,
+     "latency_ms": 401.7,
+     "stage_ms": {
+      "search": 18,
+      "hydrate": 4,
+      "rerank": 377,
+      "total": 399
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "warehouse-sites.csv",
+      "annual-report-summary-2023.pdf",
+      "contract-nx-2024-004.md",
+      "dpa-2024-02.md"
+     ],
+     "recall@1": 0.3333333333333333,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.4,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "m05",
+     "category": "multi_doc",
+     "answerable": true,
+     "top_score": 6.117772102355957,
+     "latency_ms": 415.0,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 3,
+      "rerank": 380,
+      "total": 410
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "travel-policy.md",
+      "board-minutes-2024-q3.pdf",
+      "expense-policy.md",
+      "code-of-conduct.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n02",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 8.080307006835938,
+     "latency_ms": 441.3,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 5,
+      "rerank": 399,
+      "total": 437
+     },
+     "ranked_docs": [
+      "invoice-2024-0613.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0788.pdf",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "n03",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.380510330200195,
+     "latency_ms": 441.4,
+     "stage_ms": {
+      "search": 31,
+      "hydrate": 6,
+      "rerank": 400,
+      "total": 437
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-007.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "p03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 9.089984893798828,
+     "latency_ms": 417.2,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 5,
+      "rerank": 384,
+      "total": 413
+     },
+     "ranked_docs": [
+      "procurement-policy.md",
+      "code-of-conduct.md",
+      "travel-policy.md",
+      "expense-policy.md",
+      "board-minutes-2024-q3.pdf"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.25224494934082,
+     "latency_ms": 466.3,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 5,
+      "rerank": 425,
+      "total": 463
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "expense-policy-update-2024.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-001.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "r02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.8639326095581055,
+     "latency_ms": 475.2,
+     "stage_ms": {
+      "search": 27,
+      "hydrate": 4,
+      "rerank": 441,
+      "total": 472
+     },
+     "ranked_docs": [
+      "routeplanner-spec.pdf",
+      "travel-policy.md",
+      "procurement-policy.md",
+      "expense-policy-update-2024.md",
+      "contract-nx-2024-002.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -0.0019877199083566666,
+     "latency_ms": 476.8,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 4,
+      "rerank": 441,
+      "total": 473
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "remote-work-policy-2022.md",
+      "contract-nx-2024-006.md",
+      "routeplanner-spec.pdf",
+      "code-of-conduct.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "s06",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.275583744049072,
+     "latency_ms": 475.1,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 438,
+      "total": 471
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "it-acceptable-use.docx",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 0.26910799741744995,
+     "latency_ms": 464.3,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 6,
+      "rerank": 424,
+      "total": 459
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "code-of-conduct.md",
+      "expense-policy.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t03",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 3.3350396156311035,
+     "latency_ms": 480.7,
+     "stage_ms": {
+      "search": 33,
+      "hydrate": 5,
+      "rerank": 438,
+      "total": 476
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "incident-response-plan.md",
+      "board-minutes-2024-q3.pdf",
+      "code-of-conduct.md",
+      "onboarding-guide.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t04",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.2410783767700195,
+     "latency_ms": 495.9,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 461,
+      "total": 492
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "procurement-policy.md",
+      "expense-policy.md",
+      "onboarding-guide.md",
+      "remote-work-policy-2022.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "t07",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": -6.477693557739258,
+     "latency_ms": 450.6,
+     "stage_ms": {
+      "search": 21,
+      "hydrate": 5,
+      "rerank": 421,
+      "total": 447
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "onboarding-guide.md",
+      "contract-nx-2024-002.md",
+      "board-minutes-2024-q3.pdf",
+      "incident-response-plan.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "u02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 0.8493275046348572,
+     "latency_ms": 478.4,
+     "stage_ms": {
+      "search": 26,
+      "hydrate": 5,
+      "rerank": 444,
+      "total": 475
+     },
+     "ranked_docs": [
+      "it-acceptable-use.docx",
+      "privacy-notice.md",
+      "information-security-policy.md",
+      "contract-nx-2024-003.md",
+      "dpa-2024-02.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "v02",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 6.592126846313477,
+     "latency_ms": 436.4,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 398,
+      "total": 432
+     },
+     "ranked_docs": [
+      "privacy-notice.md",
+      "information-security-policy.md",
+      "contract-nx-2024-006.md",
+      "contract-nx-2024-008.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "w01",
+     "category": "single_hop",
+     "answerable": true,
+     "top_score": 5.7656049728393555,
+     "latency_ms": 437.4,
+     "stage_ms": {
+      "search": 25,
+      "hydrate": 5,
+      "rerank": 404,
+      "total": 434
+     },
+     "ranked_docs": [
+      "vendor-notes.md",
+      "invoice-2024-0457.pdf",
+      "contract-nx-2024-001.md",
+      "onboarding-guide.md",
+      "contract-nx-2024-004.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x05",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 7.4790849685668945,
+     "latency_ms": 446.8,
+     "stage_ms": {
+      "search": 19,
+      "hydrate": 7,
+      "rerank": 417,
+      "total": 443
+     },
+     "ranked_docs": [
+      "incident-response-plan.md",
+      "routeplanner-spec.pdf",
+      "information-security-policy.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "x06",
+     "category": "identifier",
+     "answerable": true,
+     "top_score": 5.799141883850098,
+     "latency_ms": 439.7,
+     "stage_ms": {
+      "search": 28,
+      "hydrate": 5,
+      "rerank": 403,
+      "total": 436
+     },
+     "ranked_docs": [
+      "dpa-2024-02.md",
+      "dpa-2023-07.md",
+      "contract-nx-2024-003.md",
+      "contract-nx-2024-004.md",
+      "contract-nx-2024-006.md"
+     ],
+     "recall@1": 1.0,
+     "hit@1": 1.0,
+     "recall@3": 1.0,
+     "hit@3": 1.0,
+     "recall@5": 1.0,
+     "hit@5": 1.0,
+     "recall@10": 1.0,
+     "hit@10": 1.0,
+     "precision@5": 0.2,
+     "mrr@10": 1.0,
+     "ndcg@10": 1.0
+    },
+    {
+     "id": "z01",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -1.582518458366394,
+     "latency_ms": 411.1,
+     "stage_ms": {
+      "search": 24,
+      "hydrate": 5,
+      "rerank": 377,
+      "total": 406
+     },
+     "ranked_docs": [
+      "travel-policy.md",
+      "contract-nx-2024-007.md",
+      "contract-nx-2024-001.md",
+      "contract-nx-2024-002.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z10",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -6.903680324554443,
+     "latency_ms": 415.4,
+     "stage_ms": {
+      "search": 23,
+      "hydrate": 5,
+      "rerank": 384,
+      "total": 412
+     },
+     "ranked_docs": [
+      "board-minutes-2024-q3.pdf",
+      "contract-nx-2024-004.md",
+      "annual-report-summary-2023.pdf",
+      "code-of-conduct.md",
+      "remote-work-policy-2024.md"
+     ]
+    },
+    {
+     "id": "z12",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 7.2228193283081055,
+     "latency_ms": 464.3,
+     "stage_ms": {
+      "search": 32,
+      "hydrate": 5,
+      "rerank": 423,
+      "total": 460
+     },
+     "ranked_docs": [
+      "invoice-2024-0788.pdf",
+      "invoice-2024-0457.pdf",
+      "invoice-2024-0613.pdf",
+      "contract-nx-2024-009.md",
+      "contract-nx-2024-006.md"
+     ]
+    },
+    {
+     "id": "z13",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": 3.0841894149780273,
+     "latency_ms": 437.6,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 399,
+      "total": 433
+     },
+     "ranked_docs": [
+      "employee-handbook.docx",
+      "remote-work-policy-2024.md",
+      "remote-work-policy-2022.md",
+      "onboarding-guide.md",
+      "privacy-notice.md"
+     ]
+    },
+    {
+     "id": "z14",
+     "category": "unanswerable",
+     "answerable": false,
+     "top_score": -10.443955421447754,
+     "latency_ms": 437.9,
+     "stage_ms": {
+      "search": 29,
+      "hydrate": 5,
+      "rerank": 400,
+      "total": 434
+     },
+     "ranked_docs": [
+      "information-security-policy.md",
+      "incident-response-plan.md",
+      "onboarding-guide.md",
+      "vendor-notes.md",
+      "routeplanner-spec.pdf"
+     ]
+    }
+   ],
+   "summary": {
+    "n_scored": 42,
+    "metrics": {
+     "recall@1": {
+      "mean": 0.9126984126984128,
+      "low": 0.8293650793650793,
+      "high": 0.9761904761904762
+     },
+     "recall@3": {
+      "mean": 0.95,
+      "low": 0.8857142857142858,
+      "high": 1.0
+     },
+     "recall@5": {
+      "mean": 0.9714285714285713,
+      "low": 0.9190476190476191,
+      "high": 1.0
+     },
+     "recall@10": {
+      "mean": 0.9880952380952381,
+      "low": 0.9642857142857143,
+      "high": 1.0
+     },
+     "hit@1": {
+      "mean": 0.9523809523809523,
+      "low": 0.8809523809523809,
+      "high": 1.0
+     },
+     "hit@3": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@5": {
+      "mean": 0.9761904761904762,
+      "low": 0.9285714285714286,
+      "high": 1.0
+     },
+     "hit@10": {
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "precision@5": {
+      "mean": 0.22380952380952376,
+      "low": 0.1952380952380952,
+      "high": 0.26190476190476186
+     },
+     "mrr@10": {
+      "mean": 0.966931216931217,
+      "low": 0.9126984126984126,
+      "high": 1.0
+     },
+     "ndcg@10": {
+      "mean": 0.969911725925914,
+      "low": 0.9239718040243236,
+      "high": 0.9980885902178139
+     }
+    },
+    "by_category": {
+     "identifier": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "multi_doc": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "relationship": {
+      "n": 4,
+      "recall@5": 0.7,
+      "mrr@10": 0.6527777777777778,
+      "ndcg@10": 0.6840731222220972
+     },
+     "single_hop": {
+      "n": 17,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     },
+     "table_numeric": {
+      "n": 2,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+     }
+    },
+    "latency_ms": {
+     "p50": 441.4,
+     "p95": 506.3,
+     "rerank_p50": 405
+    },
+    "abstention": {
+     "auc": 0.8095238095238095,
+     "best_threshold": 3.3350396156311035,
+     "balanced_accuracy": 0.8166666666666667,
+     "n_answerable": 42,
+     "n_unanswerable": 5
+    }
+   }
+  }
+ ],
+ "comparisons": {
+  "structure-256/32": {
+   "n": 42,
+   "recall@5": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   },
+   "mrr@10": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   },
+   "ndcg@10": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   }
+  },
+  "structure-1024/128": {
+   "n": 42,
+   "recall@5": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   },
+   "mrr@10": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   },
+   "ndcg@10": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "p_value": 1.0
+   }
+  },
+  "fixed-256/32": {
+   "n": 42,
+   "recall@5": {
+    "diff": 0.0380952380952381,
+    "low": 0.0,
+    "high": 0.08571428571428572,
+    "p_value": 0.25517448255174485
+   },
+   "mrr@10": {
+    "diff": -0.013227513227513229,
+    "low": -0.03835978835978836,
+    "high": 0.0,
+    "p_value": 0.49295070492950704
+   },
+   "ndcg@10": {
+    "diff": 0.017810668182790604,
+    "low": -0.00971592420234565,
+    "high": 0.05013593697606354,
+    "p_value": 0.37866213378662134
+   }
+  },
+  "fixed-448/64": {
+   "n": 42,
+   "recall@5": {
+    "diff": 0.0380952380952381,
+    "low": 0.0,
+    "high": 0.08571428571428572,
+    "p_value": 0.25517448255174485
+   },
+   "mrr@10": {
+    "diff": -0.013227513227513229,
+    "low": -0.03835978835978836,
+    "high": 0.0,
+    "p_value": 0.49295070492950704
+   },
+   "ndcg@10": {
+    "diff": 0.017810668182790604,
+    "low": -0.00971592420234565,
+    "high": 0.05013593697606354,
+    "p_value": 0.37866213378662134
+   }
+  }
+ }
+}
